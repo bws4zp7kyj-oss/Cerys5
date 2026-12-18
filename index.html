@@ -209,7 +209,7 @@
 
     .gate-card input[type="password"] { flex: 1; min-width: 180px; }
     input[type="text"], textarea { width: 100%; }
-    textarea { min-height: 90px; resize: vertical; }
+    textarea { min-height: 120px; resize: vertical; line-height: 1.55; }
 
     button {
       border: 1px solid var(--border);
@@ -400,7 +400,7 @@
       <div class="eyebrow">Cerys-5 Orbit // Zugangskontrolle</div>
       <h1>Weihnachtsabenteuer 2026</h1>
       <p class="muted" style="margin-top:8px;">
-        Bitte gib deinen Rollen- oder SL-PIN ein, um das Terminal zu öffnen.
+        Bitte gib deinen Charakter-PIN oder den SL-PIN ein, um deinen Bereich zu öffnen.
       </p>
       <div class="row" style="margin-top:14px;">
         <input type="password" id="gatePinInput" placeholder="PIN eingeben" autocomplete="off" />
@@ -435,7 +435,7 @@
     <!-- STATION -->
     <section class="panel active" id="panel-station">
       <h2>Stations-Übersicht – Weihnachtsabenteuer 2026</h2>
-      <p class="muted">Wähle deinen Spieler-Reiter oben, um deine Bilder (erst nach PIN-Eingabe sichtbar), dein Inventar und deinen Charakterbogen zu öffnen.</p>
+      <p class="muted">Dein Charakterbogen ist strikt über deinen persönlichen PIN geschützt. Bilder erscheinen erst nach Eingabe des jeweiligen Bild-PINs.</p>
       <div class="station-hero">
         <div class="media-box" id="stationHeroMedia"></div>
         <div class="row" style="justify-content:space-between;">
@@ -489,15 +489,37 @@
 
     <!-- SL-KONSOLE -->
     <section class="panel" id="panel-sl">
-      <h2>SL-Konsole – Bild-PINs</h2>
-      <p class="muted">Alle Bilder bleiben bis zur Eingabe des jeweiligen Bild-PINs verborgen. Hier siehst du die PIN-Zuordnung für den Spielabend.</p>
+      <h2>SL-Konsole (PIN 2412)</h2>
       <div class="card">
+        <h3>Charakter-PINs &amp; SL-Zugang</h3>
+        <table class="pin-table">
+          <thead><tr><th>Rolle</th><th>Bereich</th><th>PIN</th></tr></thead>
+          <tbody>
+            <tr><td>Kla4</td><td>Crewmitglied (eigener Bogen)</td><td class="mono"><strong>1101</strong></td></tr>
+            <tr><td>Omega 11</td><td>Archäologe (eigener Bogen)</td><td class="mono"><strong>2202</strong></td></tr>
+            <tr><td>Xii12</td><td>Konzernmitarbeiter (eigener Bogen)</td><td class="mono"><strong>3303</strong></td></tr>
+            <tr><td>Spielleitung</td><td>SL-Konsole (Vollzugriff)</td><td class="mono"><strong>2412</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
         <h3>Bild-PINs für Spieler (SL-Übersicht)</h3>
         <div id="slImagePinTable"></div>
         <div class="row" style="margin-top:12px;">
           <button type="button" class="danger" id="resetSessionLocksBtn">Alle Bild-Entsperrungen dieser Sitzung zurücksetzen</button>
           <span id="lockResetStatus" class="ok-msg"></span>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3>SL-Einsicht: Alle Charakterbögen</h3>
+        <div class="subtabs" data-subtabs="sl-sheets">
+          <button type="button" class="subtab-btn active" data-sl-sheet="heimkehr">Kla4</button>
+          <button type="button" class="subtab-btn" data-sl-sheet="archaeologie">Omega 11</button>
+          <button type="button" class="subtab-btn" data-sl-sheet="konzern">Xii12</button>
+        </div>
+        <div id="slSheetViewer"></div>
       </div>
     </section>
   </div>
@@ -573,7 +595,7 @@
         attr2Name: "Technik", attr2Base: 50, attr2Bonus: 15,
         attr3Name: "Soziales", attr3Base: 45, attr3Bonus: 5,
         combatMod: 5,
-        skills: "Druckanzug-Wartung (+15), Raumfahrt-Navigation (+10), Erste Hilfe im All (+5)",
+        skills: "Druckanzug-Wartung (+15)\nRaumfahrt-Navigation (+10)\nErste Hilfe im All (+5)",
         special: "Ruhige Hand bei Dekompression; kein Spezialist für tiefe Konzern-Codes",
         notes: "Verantwortlich für Start- & Bordprotokolle rund um den 24.12."
       },
@@ -585,7 +607,7 @@
         attr2Name: "Wissen", attr2Base: 55, attr2Bonus: 10,
         attr3Name: "Beweglichkeit", attr3Base: 45, attr3Bonus: 5,
         combatMod: 0,
-        skills: "Glyphik & Tote Sprachen (+15), Stratigraphie & Ruinen (+10), Funk- & Sensor-Check (+5)",
+        skills: "Glyphik & Tote Sprachen (+15)\nStratigraphie & Ruinen (+10)\nFunk- & Sensor-Check (+5)",
         special: "Erkennt Querverweise zwischen Ägypten, Griechenland, Maya und Cerys-5; kein Kampfprofi",
         notes: "Achtet auf Energie-Signaturen und Baureste."
       },
@@ -597,16 +619,18 @@
         attr2Name: "Netzwerk", attr2Base: 50, attr2Bonus: 10,
         attr3Name: "Instinkt", attr3Base: 45, attr3Bonus: 5,
         combatMod: 0,
-        skills: "Krypto-Forensik (+15), Telemetrie-Auswertung (+10), Notfall-Evakuierung (+5)",
+        skills: "Krypto-Forensik (+15)\nTelemetrie-Auswertung (+10)\nNotfall-Evakuierung (+5)",
         special: "Entschlüsselt Konzern-Klauseln im Feld; begrenzte physische Ausdauer",
         notes: "Prüft Geheimakten und Stations-Logs."
       }
     };
 
     const STORAGE_INV = "cerys5_inventories_v2";
-    const STORAGE_SHEETS = "cerys5_htbah_sheets_v5";
+    const STORAGE_SHEETS = "cerys5_htbah_sheets_v6";
     const SESSION_ROLE = "cerys5_active_role_v1";
     const SESSION_IMG_UNLOCKS = "cerys5_unlocked_images_v2";
+
+    let activeSlSheetRole = "heimkehr";
 
     function cloneData(obj) { return JSON.parse(JSON.stringify(obj)); }
     function escapeAttr(val) {
@@ -701,6 +725,7 @@
 
     document.querySelectorAll("[data-subtabs]").forEach((bar) => {
       const owner = bar.dataset.subtabs;
+      if (owner === "sl-sheets") return;
       bar.querySelectorAll("[data-subtab]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const target = btn.dataset.subtab;
@@ -741,7 +766,6 @@
         const items = FIXED_IMAGES.filter((f) => f.role === targetRole);
 
         items.forEach((f) => {
-          // Strikte Regel: Bild erst sichtbar, wenn der Bild-PIN eingegeben wurde
           const isUnlocked = Boolean(unlocked[f.id]);
           const card = document.createElement("div");
           card.className = "file-card";
@@ -941,143 +965,176 @@
       return { init, melee, ranged, dodge, dmg };
     }
 
-    function renderSheets() {
-      const sheets = loadSheets();
-      document.querySelectorAll("[data-sheet-panel]").forEach((panel) => {
-        const role = panel.dataset.sheetPanel;
-        const s = sheets[role] || {};
-        const suggestions = SKILL_SUGGESTIONS[role] || [];
-        const hpHint = Math.max(6, Math.round((Number(s.attr1Base) || 50) / 6));
-        const combat = computeCombat(s);
+    function buildSheetCardHtml(role, s, editable) {
+      const suggestions = SKILL_SUGGESTIONS[role] || [];
+      const hpHint = Math.max(6, Math.round((Number(s.attr1Base) || 50) / 6));
+      const combat = computeCombat(s);
+      const dis = editable ? "" : "disabled";
 
-        panel.innerHTML = `
-          <div class="card">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-              <h3 style="margin:0;">How to be a Hero – ${escapeAttr(ROLE_LABELS[role])}</h3>
-              <span class="badge">Auto-Rechensystem · Frei bearbeitbar</span>
+      return `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <h3 style="margin:0;">How to be a Hero – ${escapeAttr(ROLE_LABELS[role])} (PIN ${ROLE_PINS[role]})</h3>
+            <span class="badge">${editable ? "Auto-Rechensystem · Frei bearbeitbar" : "SL-Ansicht"}</span>
+          </div>
+          <div class="grid-3">
+            <div class="htbah-stat"><label>Charaktername</label><input data-sf="name" value="${escapeAttr(s.name)}" ${dis} /></div>
+            <div class="htbah-stat"><label>Konzept</label><input data-sf="concept" value="${escapeAttr(s.concept)}" ${dis} /></div>
+            <div class="htbah-stat">
+              <label>Lebenspunkte (HP)</label>
+              <input data-sf="hp" value="${escapeAttr(s.hp)}" ${dis} />
+              <div class="muted" style="font-size:12px;margin-top:4px;">Richtwert aus Attribut 1: ~${hpHint}</div>
             </div>
-            <div class="grid-3">
-              <div class="htbah-stat"><label>Charaktername</label><input data-sf="name" value="${escapeAttr(s.name)}" /></div>
-              <div class="htbah-stat"><label>Konzept</label><input data-sf="concept" value="${escapeAttr(s.concept)}" /></div>
-              <div class="htbah-stat">
-                <label>Lebenspunkte (HP)</label>
-                <input data-sf="hp" value="${escapeAttr(s.hp)}" />
-                <div class="muted" style="font-size:12px;margin-top:4px;">Richtwert aus Attribut 1: ~${hpHint}</div>
-              </div>
-            </div>
+          </div>
 
-            <div class="grid-3" style="margin-top:12px;">
-              ${[1, 2, 3].map((idx) => {
-                const nameVal = s[`attr${idx}Name`] || `Attribut ${idx}`;
-                const baseVal = Number(s[`attr${idx}Base`] ?? 50);
-                const bonusVal = Number(s[`attr${idx}Bonus`] ?? 0);
-                const total = calcTarget(baseVal, bonusVal);
-                return `
-                  <div class="htbah-stat">
-                    <label>Attribut ${idx} (Name)</label>
-                    <input data-sf="attr${idx}Name" value="${escapeAttr(nameVal)}" style="margin-bottom:8px;" />
-                    <div class="row">
-                      <div style="flex:1;">
-                        <label>Basis</label>
-                        <input type="number" data-sf="attr${idx}Base" value="${baseVal}" min="1" max="95" style="width:100%;" />
-                      </div>
-                      <div style="flex:1;">
-                        <label>Bonus</label>
-                        <input type="number" data-sf="attr${idx}Bonus" value="${bonusVal}" min="-50" max="50" style="width:100%;" />
-                      </div>
+          <div class="grid-3" style="margin-top:12px;">
+            ${[1, 2, 3].map((idx) => {
+              const nameVal = s[`attr${idx}Name`] || `Attribut ${idx}`;
+              const baseVal = Number(s[`attr${idx}Base`] ?? 50);
+              const bonusVal = Number(s[`attr${idx}Bonus`] ?? 0);
+              const total = calcTarget(baseVal, bonusVal);
+              return `
+                <div class="htbah-stat">
+                  <label>Attribut ${idx} (Name)</label>
+                  <input data-sf="attr${idx}Name" value="${escapeAttr(nameVal)}" style="margin-bottom:8px;" ${dis} />
+                  <div class="row">
+                    <div style="flex:1;">
+                      <label>Basis</label>
+                      <input type="number" data-sf="attr${idx}Base" value="${baseVal}" min="1" max="95" style="width:100%;" ${dis} />
                     </div>
-                    <div class="calc-box" data-calc-out="${idx}">Zielwert (W100): unter ${total}</div>
+                    <div style="flex:1;">
+                      <label>Bonus</label>
+                      <input type="number" data-sf="attr${idx}Bonus" value="${bonusVal}" min="-50" max="50" style="width:100%;" ${dis} />
+                    </div>
                   </div>
-                `;
-              }).join("")}
-            </div>
-
-            <div class="card" style="margin-top:12px;padding:12px;">
-              <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-                <h3 style="margin:0;">Kampfwerte (HTBAH-Richtwerte)</h3>
-                <div class="row">
-                  <label class="muted" style="font-size:12px;">Kampf-Modifikator</label>
-                  <input type="number" data-sf="combatMod" value="${Number(s.combatMod) || 0}" min="-20" max="20" style="width:76px;" />
+                  <div class="calc-box" data-calc-out="${idx}">Zielwert (W100): unter ${total}</div>
                 </div>
-              </div>
-              <div class="grid-4" data-combat-grid>
-                <div class="combat-box"><div class="label">Initiative</div><div class="val" data-c="init">+${combat.init}</div></div>
-                <div class="combat-box"><div class="label">Nahkampf (W100)</div><div class="val" data-c="melee">unter ${combat.melee}</div></div>
-                <div class="combat-box"><div class="label">Fernkampf (W100)</div><div class="val" data-c="ranged">unter ${combat.ranged}</div></div>
-                <div class="combat-box"><div class="label">Ausweichen (W100)</div><div class="val" data-c="dodge">unter ${combat.dodge} · ${combat.dmg}</div></div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="card" style="margin-top:12px;padding:12px;">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <h3 style="margin:0;">Kampfwerte (HTBAH-Richtwerte)</h3>
+              <div class="row">
+                <label class="muted" style="font-size:12px;">Kampf-Modifikator</label>
+                <input type="number" data-sf="combatMod" value="${Number(s.combatMod) || 0}" min="-20" max="20" style="width:76px;" ${dis} />
               </div>
             </div>
+            <div class="grid-4" data-combat-grid>
+              <div class="combat-box"><div class="label">Initiative</div><div class="val" data-c="init">+${combat.init}</div></div>
+              <div class="combat-box"><div class="label">Nahkampf (W100)</div><div class="val" data-c="melee">unter ${combat.melee}</div></div>
+              <div class="combat-box"><div class="label">Fernkampf (W100)</div><div class="val" data-c="ranged">unter ${combat.ranged}</div></div>
+              <div class="combat-box"><div class="label">Ausweichen (W100)</div><div class="val" data-c="dodge">unter ${combat.dodge} · ${combat.dmg}</div></div>
+            </div>
+          </div>
 
+          ${editable ? `
             <div class="card" style="margin-top:12px;padding:12px;">
-              <div class="muted" style="margin-bottom:6px;">Sci-Fi-Fertigkeiten (Klick fügt hinzu):</div>
+              <div class="muted" style="margin-bottom:6px;">Sci-Fi-Fertigkeiten (Klick fügt als neue Zeile hinzu):</div>
               <div class="row">
                 ${suggestions.map((sk) => `<button type="button" class="chip" data-add-skill="${escapeAttr(sk)}">+ ${escapeAttr(sk)}</button>`).join("")}
               </div>
             </div>
+          ` : ""}
 
-            <div class="grid-2" style="margin-top:12px;">
-              <div class="htbah-stat"><label>Fertigkeiten (HTBAH)</label><textarea data-sf="skills">${escapeAttr(s.skills)}</textarea></div>
-              <div class="htbah-stat"><label>Spezialisierung &amp; Notizen</label><textarea data-sf="special">${escapeAttr(s.special)}</textarea></div>
-            </div>
-            <div class="htbah-stat" style="margin-top:12px;">
-              <label>Notizen</label>
-              <textarea data-sf="notes">${escapeAttr(s.notes)}</textarea>
-            </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="htbah-stat"><label>Fertigkeiten (je Zeile eine Fähigkeit)</label><textarea data-sf="skills" ${dis}>${escapeAttr(s.skills)}</textarea></div>
+            <div class="htbah-stat"><label>Spezialisierung &amp; Notizen</label><textarea data-sf="special" ${dis}>${escapeAttr(s.special)}</textarea></div>
+          </div>
+          <div class="htbah-stat" style="margin-top:12px;">
+            <label>Notizen</label>
+            <textarea data-sf="notes" ${dis}>${escapeAttr(s.notes)}</textarea>
+          </div>
+          ${editable ? `
             <div class="row" style="margin-top:12px;">
               <button type="button" class="primary" data-save-sheet="${role}">Bogen speichern</button>
               <span class="ok-msg" data-sheet-msg="${role}"></span>
             </div>
-          </div>
-        `;
+          ` : ""}
+        </div>
+      `;
+    }
 
-        const updateLiveCalc = () => {
-          const draft = {
-            attr1Base: panel.querySelector('[data-sf="attr1Base"]')?.value,
-            attr1Bonus: panel.querySelector('[data-sf="attr1Bonus"]')?.value,
-            attr2Base: panel.querySelector('[data-sf="attr2Base"]')?.value,
-            attr2Bonus: panel.querySelector('[data-sf="attr2Bonus"]')?.value,
-            attr3Base: panel.querySelector('[data-sf="attr3Base"]')?.value,
-            attr3Bonus: panel.querySelector('[data-sf="attr3Bonus"]')?.value,
-            combatMod: panel.querySelector('[data-sf="combatMod"]')?.value
-          };
-          [1, 2, 3].forEach((idx) => {
-            const out = panel.querySelector(`[data-calc-out="${idx}"]`);
-            if (out) out.textContent = `Zielwert (W100): unter ${calcTarget(draft[`attr${idx}Base`], draft[`attr${idx}Bonus`])}`;
-          });
-          const c = computeCombat(draft);
-          const setC = (k, txt) => { const el = panel.querySelector(`[data-c="${k}"]`); if (el) el.textContent = txt; };
-          setC("init", `+${c.init}`);
-          setC("melee", `unter ${c.melee}`);
-          setC("ranged", `unter ${c.ranged}`);
-          setC("dodge", `unter ${c.dodge} · ${c.dmg}`);
+    function wireSheetContainer(container, role, editable) {
+      if (!editable) return;
+      const updateLiveCalc = () => {
+        const draft = {
+          attr1Base: container.querySelector('[data-sf="attr1Base"]')?.value,
+          attr1Bonus: container.querySelector('[data-sf="attr1Bonus"]')?.value,
+          attr2Base: container.querySelector('[data-sf="attr2Base"]')?.value,
+          attr2Bonus: container.querySelector('[data-sf="attr2Bonus"]')?.value,
+          attr3Base: container.querySelector('[data-sf="attr3Base"]')?.value,
+          attr3Bonus: container.querySelector('[data-sf="attr3Bonus"]')?.value,
+          combatMod: container.querySelector('[data-sf="combatMod"]')?.value
         };
-
-        panel.querySelectorAll('input[type="number"]').forEach((inp) => inp.addEventListener("input", updateLiveCalc));
-
-        panel.querySelectorAll("[data-add-skill]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const ta = panel.querySelector('[data-sf="skills"]');
-            const sk = btn.dataset.addSkill;
-            const cur = (ta.value || "").trim();
-            if (cur.includes(sk)) return;
-            ta.value = cur ? `${cur}, ${sk}` : sk;
-          });
+        [1, 2, 3].forEach((idx) => {
+          const out = container.querySelector(`[data-calc-out="${idx}"]`);
+          if (out) out.textContent = `Zielwert (W100): unter ${calcTarget(draft[`attr${idx}Base`], draft[`attr${idx}Bonus`])}`;
         });
+        const c = computeCombat(draft);
+        const setC = (k, txt) => { const el = container.querySelector(`[data-c="${k}"]`); if (el) el.textContent = txt; };
+        setC("init", `+${c.init}`);
+        setC("melee", `unter ${c.melee}`);
+        setC("ranged", `unter ${c.ranged}`);
+        setC("dodge", `unter ${c.dodge} · ${c.dmg}`);
+      };
 
-        panel.querySelector(`[data-save-sheet="${role}"]`).addEventListener("click", () => {
-          const next = loadSheets();
-          const cur = { ...(next[role] || {}) };
-          panel.querySelectorAll("[data-sf]").forEach((el) => {
-            const k = el.dataset.sf;
-            cur[k] = el.type === "number" ? Number(el.value) || 0 : el.value;
-          });
-          next[role] = cur;
-          saveSheets(next);
-          const msg = panel.querySelector(`[data-sheet-msg="${role}"]`);
-          if (msg) { msg.textContent = "Gespeichert."; setTimeout(() => { msg.textContent = ""; }, 2000); }
+      container.querySelectorAll('input[type="number"]').forEach((inp) => inp.addEventListener("input", updateLiveCalc));
+
+      container.querySelectorAll("[data-add-skill]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ta = container.querySelector('[data-sf="skills"]');
+          const sk = btn.dataset.addSkill;
+          const lines = (ta.value || "").split("\n").map((l) => l.trim()).filter(Boolean);
+          if (lines.includes(sk)) return;
+          lines.push(sk);
+          ta.value = lines.join("\n");
         });
       });
+
+      container.querySelector(`[data-save-sheet="${role}"]`)?.addEventListener("click", () => {
+        const next = loadSheets();
+        const cur = { ...(next[role] || {}) };
+        container.querySelectorAll("[data-sf]").forEach((el) => {
+          const k = el.dataset.sf;
+          cur[k] = el.type === "number" ? Number(el.value) || 0 : el.value;
+        });
+        next[role] = cur;
+        saveSheets(next);
+        const msg = container.querySelector(`[data-sheet-msg="${role}"]`);
+        if (msg) { msg.textContent = "Gespeichert."; setTimeout(() => { msg.textContent = ""; }, 2000); }
+      });
     }
+
+    function renderSheets() {
+      const sheets = loadSheets();
+      const activeRole = getActiveRole();
+
+      document.querySelectorAll("[data-sheet-panel]").forEach((panel) => {
+        const role = panel.dataset.sheetPanel;
+        const canEditOwnSheet = activeRole === role;
+        panel.innerHTML = buildSheetCardHtml(role, sheets[role] || {}, canEditOwnSheet);
+        wireSheetContainer(panel, role, canEditOwnSheet);
+      });
+
+      if (activeRole === "sl") renderSlSheetViewer();
+    }
+
+    function renderSlSheetViewer() {
+      const wrap = document.getElementById("slSheetViewer");
+      if (!wrap) return;
+      const sheets = loadSheets();
+      wrap.innerHTML = buildSheetCardHtml(activeSlSheetRole, sheets[activeSlSheetRole] || {}, false);
+    }
+
+    document.querySelectorAll("[data-sl-sheet]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeSlSheetRole = btn.dataset.slSheet;
+        document.querySelectorAll("[data-sl-sheet]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderSlSheetViewer();
+      });
+    });
 
     function renderAll() {
       renderFiles();
