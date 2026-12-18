@@ -224,8 +224,6 @@
 
     button:hover { border-color: var(--accent); }
     button.primary { background: rgba(73, 210, 255, 0.18); border-color: var(--accent); }
-    button.ok { background: rgba(56, 211, 153, 0.16); border-color: rgba(56, 211, 153, 0.55); color: #a7f3d0; }
-    button.warn { background: rgba(243, 184, 75, 0.14); border-color: rgba(243, 184, 75, 0.5); color: #fde68a; }
     button.chip {
       background: rgba(73, 210, 255, 0.08);
       border-color: rgba(73, 210, 255, 0.35);
@@ -437,7 +435,7 @@
     <!-- STATION -->
     <section class="panel active" id="panel-station">
       <h2>Stations-Übersicht – Weihnachtsabenteuer 2026</h2>
-      <p class="muted">Wähle deinen Spieler-Reiter oben, um deine Bilder (nach Freigabe &amp; PIN), dein Inventar und deinen Charakterbogen zu öffnen.</p>
+      <p class="muted">Wähle deinen Spieler-Reiter oben, um deine Bilder (erst nach PIN-Eingabe sichtbar), dein Inventar und deinen Charakterbogen zu öffnen.</p>
       <div class="station-hero">
         <div class="media-box" id="stationHeroMedia"></div>
         <div class="row" style="justify-content:space-between;">
@@ -491,25 +489,14 @@
 
     <!-- SL-KONSOLE -->
     <section class="panel" id="panel-sl">
-      <h2>SL-Konsole – Bild-PINs &amp; Freigabe</h2>
-      <p class="muted">Alle Bilder starten gesperrt. Hier siehst du die PINs und kannst Bilder auf diesem Gerät gezielt freigeben oder wieder sperren.</p>
+      <h2>SL-Konsole – Bild-PINs</h2>
+      <p class="muted">Alle Bilder bleiben bis zur Eingabe des jeweiligen Bild-PINs verborgen. Hier siehst du die PIN-Zuordnung für den Spielabend.</p>
       <div class="card">
-        <h3>Bild-PINs &amp; Freigabe-Steuerung (SL)</h3>
+        <h3>Bild-PINs für Spieler (SL-Übersicht)</h3>
         <div id="slImagePinTable"></div>
-      </div>
-
-      <div class="card" style="margin-top:14px;">
-        <h3>Alle Spieler-Reiter (Direktzugriff für SL)</h3>
-        <div class="grid-2">
-          <div>
-            <h3>Omega 11 – Bilder</h3>
-            <div class="files-grid" data-role-files="archaeologie"></div>
-          </div>
-          <div>
-            <h3>Xii12 &amp; Kla4 – Bilder</h3>
-            <div class="files-grid" data-role-files="konzern"></div>
-            <div class="files-grid" data-role-files="heimkehr"></div>
-          </div>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="danger" id="resetSessionLocksBtn">Alle Bild-Entsperrungen dieser Sitzung zurücksetzen</button>
+          <span id="lockResetStatus" class="ok-msg"></span>
         </div>
       </div>
     </section>
@@ -538,14 +525,13 @@
       path: "bilder/cerys5.png"
     };
 
-    // Alle Spieler-Bilder starten gesperrt (released: false)
     const FIXED_IMAGES = [
-      { id: "arch_egypt", role: "archaeologie", title: "Ägypten-Scan", path: "bilder/egypt.png", pin: "4101", released: false },
-      { id: "arch_greek", role: "archaeologie", title: "Griechenland-Scan", path: "bilder/greek.png", pin: "4102", released: false },
-      { id: "arch_maya", role: "archaeologie", title: "Maya-Scan", path: "bilder/maya.png", pin: "4103", released: false },
-      { id: "arch_kath", role: "archaeologie", title: "Katholisch-Scan", path: "bilder/katholisch.png", pin: "4104", released: false },
-      { id: "konz_secret", role: "konzern", title: "Geheimakte", path: "bilder/secret.png", pin: "4201", released: false },
-      { id: "crew_proto", role: "heimkehr", title: "Bordprotokoll", path: "bilder/protokoll.png", pin: "4301", released: false }
+      { id: "arch_egypt", role: "archaeologie", title: "Ägypten-Scan", path: "bilder/egypt.png", pin: "4101" },
+      { id: "arch_greek", role: "archaeologie", title: "Griechenland-Scan", path: "bilder/greek.png", pin: "4102" },
+      { id: "arch_maya", role: "archaeologie", title: "Maya-Scan", path: "bilder/maya.png", pin: "4103" },
+      { id: "arch_kath", role: "archaeologie", title: "Katholisch-Scan", path: "bilder/katholisch.png", pin: "4104" },
+      { id: "konz_secret", role: "konzern", title: "Geheimakte", path: "bilder/secret.png", pin: "4201" },
+      { id: "crew_proto", role: "heimkehr", title: "Bordprotokoll", path: "bilder/protokoll.png", pin: "4301" }
     ];
 
     const SKILL_SUGGESTIONS = {
@@ -619,9 +605,8 @@
 
     const STORAGE_INV = "cerys5_inventories_v2";
     const STORAGE_SHEETS = "cerys5_htbah_sheets_v5";
-    const STORAGE_RELEASED = "cerys5_released_images_v1";
     const SESSION_ROLE = "cerys5_active_role_v1";
-    const SESSION_IMG_UNLOCKS = "cerys5_unlocked_images_v1";
+    const SESSION_IMG_UNLOCKS = "cerys5_unlocked_images_v2";
 
     function cloneData(obj) { return JSON.parse(JSON.stringify(obj)); }
     function escapeAttr(val) {
@@ -639,26 +624,6 @@
       applyGateState();
     }
 
-    function getReleasedMap() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_RELEASED) || "{}"); }
-      catch { return {}; }
-    }
-
-    function toggleRelease(id) {
-      const cur = getReleasedMap();
-      const base = FIXED_IMAGES.find((x) => x.id === id)?.released ?? false;
-      const nextVal = !(cur[id] ?? base);
-      cur[id] = nextVal;
-      localStorage.setItem(STORAGE_RELEASED, JSON.stringify(cur));
-      renderFiles();
-    }
-
-    function isReleased(id) {
-      const cur = getReleasedMap();
-      const base = FIXED_IMAGES.find((x) => x.id === id)?.released ?? false;
-      return Boolean(cur[id] ?? base);
-    }
-
     function getUnlockedImages() {
       try { return JSON.parse(sessionStorage.getItem(SESSION_IMG_UNLOCKS) || "{}"); }
       catch { return {}; }
@@ -667,7 +632,6 @@
     function unlockImage(id, pin) {
       const item = FIXED_IMAGES.find((x) => x.id === id);
       if (!item) return false;
-      if (!isReleased(id)) return false;
       if (String(pin).trim() !== item.pin) return false;
       const next = getUnlockedImages();
       next[id] = true;
@@ -769,7 +733,6 @@
 
     function renderFiles() {
       renderStationHero();
-      const role = getActiveRole();
       const unlocked = getUnlockedImages();
 
       document.querySelectorAll("[data-role-files]").forEach((grid) => {
@@ -778,18 +741,16 @@
         const items = FIXED_IMAGES.filter((f) => f.role === targetRole);
 
         items.forEach((f) => {
-          const released = isReleased(f.id);
-          const isUnlocked = role === "sl" || (released && Boolean(unlocked[f.id]));
+          // Strikte Regel: Bild erst sichtbar, wenn der Bild-PIN eingegeben wurde
+          const isUnlocked = Boolean(unlocked[f.id]);
           const card = document.createElement("div");
           card.className = "file-card";
 
           const mediaBox = document.createElement("div");
           mediaBox.className = "media-box";
 
-          if (!released && role !== "sl") {
-            renderPlaceholder(mediaBox, "NOCH NICHT FREIGEGEBEN", f.title, "Wartet auf SL-Freigabe");
-          } else if (!isUnlocked) {
-            renderPlaceholder(mediaBox, "PIN ERFORDERLICH", f.title, f.path);
+          if (!isUnlocked) {
+            renderPlaceholder(mediaBox, "PIN ERFORDERLICH", f.title, "Bild bis zur PIN-Eingabe verborgen");
           } else {
             const img = document.createElement("img");
             img.src = f.path;
@@ -802,7 +763,7 @@
           badgeRow.className = "row";
           badgeRow.innerHTML = `
             <span class="badge">${escapeAttr(ROLE_LABELS[f.role])}</span>
-            <span class="badge ${released ? "" : "locked"}">${released ? "Freigegeben" : "Gesperrt"}</span>
+            <span class="badge ${isUnlocked ? "" : "locked"}">${isUnlocked ? "Entsperrt" : "PIN-Sperre"}</span>
           `;
           card.append(mediaBox, badgeRow);
 
@@ -810,44 +771,39 @@
           title.textContent = f.title;
           const meta = document.createElement("span");
           meta.className = "muted mono";
-          meta.textContent = released || role === "sl" ? f.path : "Freigabe ausstehend";
+          meta.textContent = isUnlocked ? f.path : "PIN eingeben zum Anzeigen";
           card.append(title, meta);
 
-          if (role !== "sl") {
-            if (!released) {
-              const hint = document.createElement("span");
-              hint.className = "muted";
-              hint.textContent = "Noch nicht für dich freigeschaltet.";
-              card.appendChild(hint);
-            } else if (!isUnlocked) {
-              const row = document.createElement("div");
-              row.className = "row";
-              const inp = document.createElement("input");
-              inp.type = "password";
-              inp.placeholder = "Bild-PIN";
-              inp.style.width = "120px";
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "primary";
-              btn.textContent = "Freischalten";
-              const err = document.createElement("span");
-              err.className = "err-msg";
-              err.style.marginTop = "0";
-              btn.addEventListener("click", () => {
-                if (!unlockImage(f.id, inp.value)) err.textContent = "Falscher PIN";
-              });
-              row.append(inp, btn, err);
-              card.appendChild(row);
-            } else {
-              const a = document.createElement("a");
-              a.href = f.path;
-              a.target = "_blank";
-              a.rel = "noopener";
-              a.textContent = "Datei öffnen";
-              a.style.color = "var(--accent)";
-              a.style.fontSize = "13px";
-              card.appendChild(a);
-            }
+          if (!isUnlocked) {
+            const row = document.createElement("div");
+            row.className = "row";
+            const inp = document.createElement("input");
+            inp.type = "password";
+            inp.placeholder = "Bild-PIN";
+            inp.style.width = "120px";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "primary";
+            btn.textContent = "Freischalten";
+            const err = document.createElement("span");
+            err.className = "err-msg";
+            err.style.marginTop = "0";
+            const tryUnlock = () => {
+              if (!unlockImage(f.id, inp.value)) err.textContent = "Falscher PIN";
+            };
+            btn.addEventListener("click", tryUnlock);
+            inp.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+            row.append(inp, btn, err);
+            card.appendChild(row);
+          } else {
+            const a = document.createElement("a");
+            a.href = f.path;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = "Datei öffnen";
+            a.style.color = "var(--accent)";
+            a.style.fontSize = "13px";
+            card.appendChild(a);
           }
 
           grid.appendChild(card);
@@ -856,34 +812,31 @@
 
       const pinTableWrap = document.getElementById("slImagePinTable");
       if (pinTableWrap) {
-        pinTableWrap.innerHTML = `
-          <table class="pin-table">
-            <thead><tr><th>Spieler</th><th>Bild</th><th>Datei</th><th>Bild-PIN</th><th>Status</th><th>Aktion</th></tr></thead>
-            <tbody id="slPinRows"></tbody>
-          </table>
-        `;
-        const tbody = pinTableWrap.querySelector("#slPinRows");
-        FIXED_IMAGES.forEach((f) => {
-          const released = isReleased(f.id);
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
+        const rows = FIXED_IMAGES.map((f) => `
+          <tr>
             <td>${escapeAttr(ROLE_LABELS[f.role])}</td>
             <td>${escapeAttr(f.title)}</td>
             <td class="mono">${escapeAttr(f.path)}</td>
             <td class="mono"><strong>${escapeAttr(f.pin)}</strong></td>
-            <td><span class="badge ${released ? "" : "locked"}">${released ? "Freigegeben" : "Gesperrt"}</span></td>
-            <td></td>
-          `;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = released ? "warn" : "ok";
-          btn.textContent = released ? "Sperren" : "Freigeben";
-          btn.addEventListener("click", () => toggleRelease(f.id));
-          tr.lastElementChild.appendChild(btn);
-          tbody.appendChild(tr);
-        });
+            <td><span class="badge ${unlocked[f.id] ? "" : "locked"}">${unlocked[f.id] ? "Entsperrt" : "Gesperrt"}</span></td>
+          </tr>
+        `).join("");
+        pinTableWrap.innerHTML = `
+          <table class="pin-table">
+            <thead><tr><th>Spieler</th><th>Bild</th><th>Datei</th><th>Bild-PIN</th><th>Sitzung</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
       }
     }
+
+    document.getElementById("resetSessionLocksBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_IMG_UNLOCKS);
+      renderFiles();
+      const s = document.getElementById("lockResetStatus");
+      s.textContent = "Alle Bilder wieder gesperrt.";
+      setTimeout(() => { s.textContent = ""; }, 2500);
+    });
 
     function loadInventories() {
       try {
