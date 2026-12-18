@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weihnachtsabenteuer 2026 // Cerys-5 Terminal</title>
+  <meta name="theme-color" content="#0e1624" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Weihnachtsabenteuer 2026" />
+  <link rel="manifest" href="/cerys-5/manifest.json" />
+  <link rel="apple-touch-icon" href="/cerys-5/icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0e1624;
+      --panel-2: #131f33;
+      --border: #233857;
+      --text: #e6eef8;
+      --muted: #8ea5c4;
+      --accent: #49d2ff;
+      --accent-2: #f3b84b;
+      --ok: #38d399;
+      --danger: #f87171;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(73, 210, 255, 0.09), transparent 42%),
+        radial-gradient(circle at 85% 0%, rgba(243, 184, 75, 0.1), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .update-bar {
+      display: none;
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      max-width: 680px;
+      margin: 0 auto;
+      background: #132238;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .update-bar.show { display: flex; }
+
+    .landing-gate {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(180deg, rgba(19, 31, 51, 0.96), rgba(14, 22, 36, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 84px;
+      display: none;
+    }
+
+    .wrap.active { display: block; }
+
+    header {
+      background: linear-gradient(180deg, rgba(19, 31, 51, 0.95), rgba(14, 22, 36, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 4px 0 0; font-size: clamp(22px, 3.2vw, 30px); }
+    h2 { margin: 0 0 10px; font-size: 19px; }
+    h3 { margin: 0 0 8px; font-size: 15px; color: var(--accent-2); }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 14px; }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(73, 210, 255, 0.35);
+      background: rgba(73, 210, 255, 0.08);
+      color: var(--accent);
+    }
+
+    nav.tabs, .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .subtabs { margin-top: 8px; margin-bottom: 14px; }
+
+    .tab-btn, .subtab-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .subtab-btn { padding: 8px 12px; font-size: 13px; }
+
+    .tab-btn.active, .subtab-btn.active {
+      background: rgba(73, 210, 255, 0.14);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .panel {
+      display: none;
+      margin-top: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel.active { display: block; }
+    .subpanel { display: none; }
+    .subpanel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .pin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="password"], input[type="text"], input[type="number"], select, textarea {
+      background: #090f19;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input[disabled], textarea[disabled], select[disabled] {
+      opacity: 0.85;
+      background: #0b1220;
+      cursor: not-allowed;
+    }
+
+    .gate-card input[type="password"] { flex: 1; min-width: 180px; }
+    input[type="text"], textarea { width: 100%; }
+    textarea { min-height: 90px; resize: vertical; }
+
+    button {
+      border: 1px solid var(--border);
+      background: #17263d;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button.primary { background: rgba(73, 210, 255, 0.18); border-color: var(--accent); }
+    button.ok { background: rgba(56, 211, 153, 0.16); border-color: rgba(56, 211, 153, 0.55); color: #a7f3d0; }
+    button.warn { background: rgba(243, 184, 75, 0.14); border-color: rgba(243, 184, 75, 0.5); color: #fde68a; }
+    button.danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .file-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .media-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #060a12;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .img-placeholder {
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .img-placeholder .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent-2);
+      border: 1px solid rgba(243, 184, 75, 0.45);
+      background: rgba(243, 184, 75, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .img-placeholder .path {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(73, 210, 255, 0.1);
+      border: 1px solid rgba(73, 210, 255, 0.3);
+      border-radius: 999px;
+      padding: 2px 8px;
+      width: fit-content;
+    }
+
+    .badge.locked {
+      color: #fde68a;
+      background: rgba(243, 184, 75, 0.12);
+      border-color: rgba(243, 184, 75, 0.45);
+    }
+
+    .notice {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid rgba(243, 184, 75, 0.45);
+      background: rgba(243, 184, 75, 0.1);
+      color: #fde68a;
+      margin-bottom: 14px;
+    }
+
+    .gm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .htbah-stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .htbah-stat label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .htbah-stat input { width: 100%; }
+
+    .ok-msg { color: var(--ok); font-size: 13px; }
+    .err-msg { color: var(--danger); font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="update-bar" id="updateBar" role="status">
+    <span style="font-size:14px;">Neue Version für <strong>Weihnachtsabenteuer 2026</strong> verfügbar.</span>
+    <button type="button" class="primary" id="reloadNowBtn">Jetzt aktualisieren</button>
+  </div>
+
+  <!-- LANDING-PAGE MIT PIN-SPERRE -->
+  <main class="landing-gate" id="landingGate">
+    <section class="gate-card">
+      <div class="eyebrow">Cerys-5 Orbit // Zugangskontrolle</div>
+      <h1>Weihnachtsabenteuer 2026</h1>
+      <p class="muted" style="margin-top:8px;">
+        Bitte gib deinen Rollen- oder SL-PIN ein, um das Terminal zu öffnen.
+      </p>
+      <div class="row" style="margin-top:14px;">
+        <input type="password" id="gatePinInput" placeholder="PIN eingeben" autocomplete="off" />
+        <button type="button" class="primary" id="gateUnlockBtn">Eintreten</button>
+      </div>
+      <div id="gateMsg" class="err-msg" style="display:none;"></div>
+    </section>
+  </main>
+
+  <!-- PORTAL -->
+  <div class="wrap" id="portalWrap">
+    <header>
+      <div>
+        <div class="eyebrow">Cerys-5 Orbit // Fest der Heimkehr</div>
+        <h1>Weihnachtsabenteuer 2026</h1>
+        <p class="muted" style="margin:4px 0 0;">Aktive Rolle: <strong id="activeRoleLabel">–</strong></p>
+      </div>
+      <div class="row">
+        <span class="status-pill" id="sessionPill">Gesichert</span>
+        <button type="button" id="gateLockBtn">Landing-Page sperren</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="station">Station &amp; Übersicht</button>
+      <button class="tab-btn" data-tab="heimkehr" data-role-tab="heimkehr">Crew</button>
+      <button class="tab-btn" data-tab="archaeologie" data-role-tab="archaeologie">Archäologie</button>
+      <button class="tab-btn" data-tab="konzern" data-role-tab="konzern">Konzern-Analyst</button>
+      <button class="tab-btn" data-tab="sl" id="slTabBtn" style="display:none;">SL-Konsole</button>
+    </nav>
+
+    <!-- STATION -->
+    <section class="panel active" id="panel-station">
+      <h2>Stations-Übersicht – Weihnachtsabenteuer 2026</h2>
+      <p class="muted">Freigegebene Medien und Parkplatz-Bilder für alle erscheinen hier.</p>
+      <div class="files-grid" data-role-files="station"></div>
+    </section>
+
+    <!-- CREW -->
+    <section class="panel" id="panel-heimkehr">
+      <h2 data-role-heading="heimkehr">Crew – Fest der Heimkehr</h2>
+      <div class="subtabs" data-subtabs="heimkehr">
+        <button type="button" class="subtab-btn active" data-subtab="files">Handouts &amp; Scans</button>
+        <button type="button" class="subtab-btn" data-subtab="inv">Inventar</button>
+        <button type="button" class="subtab-btn" data-subtab="sheet">Charakterbogen (HTBAH)</button>
+      </div>
+      <div class="subpanel active" data-subpanel="heimkehr-files">
+        <div class="files-grid" data-role-files="heimkehr"></div>
+      </div>
+      <div class="subpanel" data-subpanel="heimkehr-inv" data-inv-panel="heimkehr"></div>
+      <div class="subpanel" data-subpanel="heimkehr-sheet" data-sheet-panel="heimkehr"></div>
+    </section>
+
+    <!-- ARCHAEOLOGIE -->
+    <section class="panel" id="panel-archaeologie">
+      <h2 data-role-heading="archaeologie">Archäologie</h2>
+      <div class="subtabs" data-subtabs="archaeologie">
+        <button type="button" class="subtab-btn active" data-subtab="files">Handouts &amp; Scans</button>
+        <button type="button" class="subtab-btn" data-subtab="inv">Inventar</button>
+        <button type="button" class="subtab-btn" data-subtab="sheet">Charakterbogen (HTBAH)</button>
+      </div>
+      <div class="subpanel active" data-subpanel="archaeologie-files">
+        <div class="files-grid" data-role-files="archaeologie"></div>
+      </div>
+      <div class="subpanel" data-subpanel="archaeologie-inv" data-inv-panel="archaeologie"></div>
+      <div class="subpanel" data-subpanel="archaeologie-sheet" data-sheet-panel="archaeologie"></div>
+    </section>
+
+    <!-- KONZERN -->
+    <section class="panel" id="panel-konzern">
+      <h2 data-role-heading="konzern">Konzern-Analyst</h2>
+      <div class="subtabs" data-subtabs="konzern">
+        <button type="button" class="subtab-btn active" data-subtab="files">Handouts &amp; Scans</button>
+        <button type="button" class="subtab-btn" data-subtab="inv">Inventar</button>
+        <button type="button" class="subtab-btn" data-subtab="sheet">Charakterbogen (HTBAH)</button>
+      </div>
+      <div class="subpanel active" data-subpanel="konzern-files">
+        <div class="files-grid" data-role-files="konzern"></div>
+      </div>
+      <div class="subpanel" data-subpanel="konzern-inv" data-inv-panel="konzern"></div>
+      <div class="subpanel" data-subpanel="konzern-sheet" data-sheet-panel="konzern"></div>
+    </section>
+
+    <!-- SL-KONSOLE -->
+    <section class="panel" id="panel-sl">
+      <div class="notice">
+        Clientseitige PINs schützen am Tisch. Spielernamen, PINs, Freigaben und Inventare liegen lokal im Browser (<code>localStorage</code>); HTBAH-Charakterbögen sind nur für die SL editierbar.
+      </div>
+
+      <div class="card">
+        <h3>Rollen-PINs vergeben</h3>
+        <div class="pin-grid">
+          <div><label class="muted">Crew</label><input type="password" id="pinInput-heimkehr" /></div>
+          <div><label class="muted">Archäologie</label><input type="password" id="pinInput-archaeologie" /></div>
+          <div><label class="muted">Konzern-Analyst</label><input type="password" id="pinInput-konzern" /></div>
+          <div><label class="muted">SL-Konsole</label><input type="password" id="pinInput-sl" /></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="primary" id="savePinsBtn">PINs speichern</button>
+          <button type="button" id="resetPinsBtn">Standard-PINs wiederherstellen</button>
+          <span id="pinSaveStatus" class="ok-msg"></span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3>Spielernamen bearbeiten (SL)</h3>
+        <p class="muted">Passe die Anzeigenamen der drei Rollen an. Leer lassen nutzt den Standardnamen.</p>
+        <div class="pin-grid">
+          <div><label class="muted">Crew (heimkehr)</label><input type="text" id="nameInput-heimkehr" placeholder="z. B. Anna (Crew)" /></div>
+          <div><label class="muted">Archäologie (archaeologie)</label><input type="text" id="nameInput-archaeologie" placeholder="z. B. Marco (Archäologie)" /></div>
+          <div><label class="muted">Konzern-Analyst (konzern)</label><input type="text" id="nameInput-konzern" placeholder="z. B. Lea (Konzern)" /></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="primary" id="saveNamesBtn">Namen speichern</button>
+          <button type="button" id="resetNamesBtn">Standardnamen wiederherstellen</button>
+          <span id="nameSaveStatus" class="ok-msg"></span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3>SL-Bilderparkplatz (für Spieler unsichtbar bis Freigabe)</h3>
+        <p class="muted">Schalte Bilder gezielt für einzelne Rollen frei oder teile sie mit allen Bereichen.</p>
+        <div id="slParkplatzList"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3>Neuen Eintrag anlegen</h3>
+        <div class="grid-2">
+          <div><label class="muted">Titel</label><input type="text" id="newFileTitle" placeholder="z. B. Geheimer Funk-Snapshot" /></div>
+          <div><label class="muted">Pfad im Repo (z. B. bilder/funk-2026.png)</label><input type="text" id="newFilePath" placeholder="bilder/datei.png" /></div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <select id="newFileRole">
+            <option value="parkplatz" selected>Bilderparkplatz (SL-Vorrat)</option>
+            <option value="heimkehr">Crew</option>
+            <option value="archaeologie">Archäologie</option>
+            <option value="konzern">Konzern-Analyst</option>
+            <option value="station">Station</option>
+          </select>
+          <label class="row muted" style="cursor:pointer;">
+            <input type="checkbox" id="newFilePinLocked" checked />
+            <span>Bild per PIN sperren</span>
+          </label>
+          <input type="file" id="newFileUpload" accept="image/*,.pdf" />
+          <button type="button" class="primary" id="addFileBtn">Hinzufügen</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3>Alle Dateien – Freigaben, Verschieben &amp; PIN-Sperre</h3>
+        <div id="gmFileList"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3>HTBAH-Charakterbögen bearbeiten (nur SL)</h3>
+        <div class="subtabs" data-subtabs="sl-sheets">
+          <button type="button" class="subtab-btn active" data-sl-sheet="heimkehr">Crew</button>
+          <button type="button" class="subtab-btn" data-sl-sheet="archaeologie">Archäologie</button>
+          <button type="button" class="subtab-btn" data-sl-sheet="konzern">Konzern-Analyst</button>
+        </div>
+        <div id="slSheetEditor"></div>
+      </div>
+
+      <div class="row" style="margin-top:14px;">
+        <button type="button" class="danger" id="resetFilesBtn">Dateien auf Standard zurücksetzen</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_PINS = { heimkehr: "1101", archaeologie: "2202", konzern: "3303", sl: "2412" };
+    const PLAYER_ROLES = ["heimkehr", "archaeologie", "konzern"];
+    const ALL_SHARE_ROLES = ["station", "heimkehr", "archaeologie", "konzern"];
+
+    const DEFAULT_ROLE_LABELS = {
+      heimkehr: "Crew",
+      archaeologie: "Archäologie",
+      konzern: "Konzern-Analyst",
+      station: "Station",
+      parkplatz: "Parkplatz",
+      sl: "Spielleitung"
+    };
+
+    const DEFAULT_FILES = [
+      { id: "f1", title: "Sonden-Beladungsplan", path: "bilder/sonde-plan.png", role: "heimkehr", pinLocked: true, sharedWith: ["heimkehr"], dataUrl: "" },
+      { id: "f2", title: "Scan 01 – Ägypten", path: "bilder/scan-aegypten.png", role: "archaeologie", pinLocked: true, sharedWith: ["archaeologie"], dataUrl: "" },
+      { id: "f3", title: "Telemetrie-Notiz", path: "bilder/telemetrie.png", role: "konzern", pinLocked: true, sharedWith: ["konzern"], dataUrl: "" },
+      { id: "f4", title: "Halo-Ring Übersicht", path: "bilder/cerys5-ring.png", role: "station", pinLocked: false, sharedWith: ["station"], dataUrl: "" },
+      { id: "p1", title: "Geheimer Funk-Snapshot", path: "bilder/funk-2026.png", role: "parkplatz", pinLocked: true, sharedWith: [], dataUrl: "" },
+      { id: "p2", title: "Wurmloch-Anomalie", path: "bilder/wurmloch.png", role: "parkplatz", pinLocked: true, sharedWith: [], dataUrl: "" }
+    ];
+
+    const DEFAULT_INVENTORIES = {
+      heimkehr: [
+        { id: "i1", name: "Wunsch-Datenträger", qty: 1, note: "Versiegelt" },
+        { id: "i2", name: "Druckanzug-Patch", qty: 2, note: "Ersatz" }
+      ],
+      archaeologie: [
+        { id: "i3", name: "Spektral-Scanner", qty: 1, note: "Akku 90%" },
+        { id: "i4", name: "Glyphen-Lupe", qty: 1, note: "Optik sauber" }
+      ],
+      konzern: [
+        { id: "i5", name: "Krypto-Token", qty: 1, note: "Stufe B" },
+        { id: "i6", name: "Telemetrie-Pad", qty: 1, note: "Log aktiv" }
+      ]
+    };
+
+    const DEFAULT_SHEETS = {
+      heimkehr: {
+        name: "Hoffnungsvoller Teilnehmer",
+        concept: "Sonden-Crew / Fest der Heimkehr",
+        hp: "10 / 10",
+        attr1: "Körper (55)",
+        attr2: "Technik (50)",
+        attr3: "Soziales (45)",
+        skills: "Raumfahrt (+10), Kapsel-Check (+10), Erste Hilfe (+5)",
+        special: "Ruhige Hand bei Dekompression",
+        notes: "Verantwortlich für den Start am 24.12."
+      },
+      archaeologie: {
+        name: "Feld-Archäologin",
+        concept: "Kultur- & Ring-Analyse",
+        hp: "9 / 9",
+        attr1: "Wahrnehmung (60)",
+        attr2: "Wissen (55)",
+        attr3: "Beweglichkeit (40)",
+        skills: "Inschriften (+15), Mustererkennung (+10), Grabung (+5)",
+        special: "Erkennt Querverweise zwischen Ägypten, Maya und Cerys-5",
+        notes: "Achtet auf Energie-Signaturen in Ruinen."
+      },
+      konzern: {
+        name: "Konzern-Analyst",
+        concept: "Telemetrie & Protokolle",
+        hp: "9 / 9",
+        attr1: "Logik (60)",
+        attr2: "Netzwerk (50)",
+        attr3: "Nerven (45)",
+        skills: "Datenforensik (+15), Verhandlung (+10), Tarnung (+5)",
+        special: "Entschlüsselt Konzern-Klauseln im Feld",
+        notes: "Hat Zugang zu älteren Sonden-Logs."
+      }
+    };
+
+    const STORAGE_PINS = "cerys5_role_pins_v1";
+    const STORAGE_NAMES = "cerys5_player_names_v1";
+    const STORAGE_FILES = "cerys5_role_files_v3";
+    const STORAGE_INV = "cerys5_inventories_v1";
+    const STORAGE_SHEETS = "cerys5_htbah_sheets_v1";
+    const SESSION_ROLE = "cerys5_active_role_v1";
+
+    let activeSlSheetRole = "heimkehr";
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function escapeAttr(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function loadPins() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PINS);
+        return raw ? { ...DEFAULT_PINS, ...JSON.parse(raw) } : { ...DEFAULT_PINS };
+      } catch { return { ...DEFAULT_PINS }; }
+    }
+    function savePins(pins) { localStorage.setItem(STORAGE_PINS, JSON.stringify(pins)); }
+
+    function loadRoleLabels() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_NAMES) || "{}");
+        const cleaned = {};
+        PLAYER_ROLES.forEach((r) => {
+          cleaned[r] = (raw[r] || "").trim() || DEFAULT_ROLE_LABELS[r];
+        });
+        return { ...DEFAULT_ROLE_LABELS, ...cleaned };
+      } catch {
+        return { ...DEFAULT_ROLE_LABELS };
+      }
+    }
+
+    function applyRoleLabels() {
+      const labels = loadRoleLabels();
+
+      document.querySelectorAll("[data-role-tab]").forEach((btn) => {
+        const r = btn.dataset.roleTab;
+        if (labels[r]) btn.textContent = labels[r];
+      });
+
+      document.querySelectorAll("[data-role-heading]").forEach((h) => {
+        const r = h.dataset.roleHeading;
+        if (labels[r]) h.textContent = labels[r];
+      });
+
+      const active = getActiveRole();
+      if (active) {
+        document.getElementById("activeRoleLabel").textContent = labels[active] || active;
+      }
+
+      const sel = document.getElementById("newFileRole");
+      if (sel) {
+        PLAYER_ROLES.forEach((r) => {
+          const opt = sel.querySelector(`option[value="${r}"]`);
+          if (opt) opt.textContent = labels[r];
+        });
+      }
+
+      document.querySelectorAll("[data-sl-sheet]").forEach((btn) => {
+        const r = btn.dataset.slSheet;
+        if (labels[r]) btn.textContent = labels[r];
+      });
+
+      PLAYER_ROLES.forEach((r) => {
+        const el = document.getElementById("nameInput-" + r);
+        if (el) el.value = labels[r];
+      });
+    }
+
+    function getActiveRole() { return sessionStorage.getItem(SESSION_ROLE) || ""; }
+    function setActiveRole(role) {
+      if (role) sessionStorage.setItem(SESSION_ROLE, role);
+      else sessionStorage.removeItem(SESSION_ROLE);
+      applyGateState();
+    }
+
+    function openTab(tabName) {
+      const activeRole = getActiveRole();
+      if (tabName === "sl" && activeRole !== "sl") return;
+      if (PLAYER_ROLES.includes(tabName) && activeRole !== "sl" && activeRole !== tabName) return;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tabName));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => openTab(btn.dataset.tab)));
+
+    function applyGateState() {
+      const role = getActiveRole();
+      const gate = document.getElementById("landingGate");
+      const wrap = document.getElementById("portalWrap");
+      const slTab = document.getElementById("slTabBtn");
+
+      if (!role) {
+        gate.style.display = "grid";
+        wrap.classList.remove("active");
+        return;
+      }
+
+      gate.style.display = "none";
+      wrap.classList.add("active");
+      slTab.style.display = role === "sl" ? "inline-block" : "none";
+
+      document.querySelectorAll("[data-role-tab]").forEach((btn) => {
+        const r = btn.dataset.roleTab;
+        btn.style.display = (role === "sl" || role === r) ? "inline-block" : "none";
+      });
+
+      if (role === "sl") {
+        fillPinInputs();
+        renderSlSheetEditor();
+      } else {
+        const current = document.querySelector(".tab-btn.active")?.dataset.tab;
+        if (!current || current === "sl" || (PLAYER_ROLES.includes(current) && current !== role)) {
+          openTab(role === "station" ? "station" : role);
+        }
+      }
+      applyRoleLabels();
+      renderAll();
+    }
+
+    function unlockFromGate() {
+      const input = document.getElementById("gatePinInput");
+      const msg = document.getElementById("gateMsg");
+      const entered = (input.value || "").trim();
+      const pins = loadPins();
+      const matchedRole = Object.entries(pins).find(([, pin]) => pin === entered)?.[0];
+      if (!matchedRole) {
+        msg.textContent = "Ungültiger PIN.";
+        msg.style.display = "block";
+        return;
+      }
+      msg.style.display = "none";
+      input.value = "";
+      setActiveRole(matchedRole);
+      openTab(matchedRole === "sl" ? "sl" : matchedRole);
+    }
+
+    document.getElementById("gateUnlockBtn").addEventListener("click", unlockFromGate);
+    document.getElementById("gatePinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") unlockFromGate(); });
+    document.getElementById("gateLockBtn").addEventListener("click", () => setActiveRole(""));
+
+    function fillPinInputs() {
+      const pins = loadPins();
+      Object.keys(DEFAULT_PINS).forEach((r) => {
+        const el = document.getElementById("pinInput-" + r);
+        if (el) el.value = pins[r] || "";
+      });
+    }
+
+    document.getElementById("savePinsBtn").addEventListener("click", () => {
+      const next = { ...loadPins() };
+      Object.keys(DEFAULT_PINS).forEach((r) => {
+        const v = (document.getElementById("pinInput-" + r)?.value || "").trim();
+        if (v) next[r] = v;
+      });
+      savePins(next);
+      const s = document.getElementById("pinSaveStatus");
+      s.textContent = "PINs gespeichert.";
+      setTimeout(() => { s.textContent = ""; }, 2500);
+    });
+
+    document.getElementById("resetPinsBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_PINS);
+      fillPinInputs();
+      const s = document.getElementById("pinSaveStatus");
+      s.textContent = "Standard-PINs aktiv.";
+      setTimeout(() => { s.textContent = ""; }, 2500);
+    });
+
+    document.getElementById("saveNamesBtn").addEventListener("click", () => {
+      const next = {};
+      PLAYER_ROLES.forEach((r) => {
+        const val = (document.getElementById("nameInput-" + r)?.value || "").trim();
+        if (val) next[r] = val;
+      });
+      localStorage.setItem(STORAGE_NAMES, JSON.stringify(next));
+      applyRoleLabels();
+      renderAll();
+      const s = document.getElementById("nameSaveStatus");
+      s.textContent = "Namen gespeichert.";
+      setTimeout(() => { s.textContent = ""; }, 2500);
+    });
+
+    document.getElementById("resetNamesBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_NAMES);
+      applyRoleLabels();
+      renderAll();
+      const s = document.getElementById("nameSaveStatus");
+      s.textContent = "Standardnamen aktiv.";
+      setTimeout(() => { s.textContent = ""; }, 2500);
+    });
+
+    document.querySelectorAll("[data-subtabs]").forEach((bar) => {
+      const owner = bar.dataset.subtabs;
+      if (owner === "sl-sheets") return;
+      bar.querySelectorAll("[data-subtab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.subtab;
+          bar.querySelectorAll("[data-subtab]").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(`[data-subpanel^="${owner}-"]`).forEach((p) => {
+            p.classList.toggle("active", p.dataset.subpanel === `${owner}-${target}`);
+          });
+        });
+      });
+    });
+
+    function loadFiles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_FILES);
+        return raw ? JSON.parse(raw) : cloneData(DEFAULT_FILES);
+      } catch { return cloneData(DEFAULT_FILES); }
+    }
+    function saveFiles(list) { localStorage.setItem(STORAGE_FILES, JSON.stringify(list)); renderFiles(); }
+
+    function getSharedRoles(f) {
+      if (Array.isArray(f.sharedWith)) return f.sharedWith;
+      return f.role && f.role !== "parkplatz" ? [f.role] : [];
+    }
+
+    function toggleShareRole(fileId, targetRole) {
+      const next = loadFiles().map((item) => {
+        if (item.id !== fileId) return item;
+        const set = new Set(getSharedRoles(item));
+        if (set.has(targetRole)) set.delete(targetRole);
+        else set.add(targetRole);
+        return { ...item, sharedWith: Array.from(set) };
+      });
+      saveFiles(next);
+    }
+
+    function shareWithAll(fileId) {
+      saveFiles(loadFiles().map((item) => item.id === fileId ? { ...item, sharedWith: [...ALL_SHARE_ROLES] } : item));
+    }
+
+    function moveBackToParkplatz(fileId) {
+      saveFiles(loadFiles().map((item) => item.id === fileId ? { ...item, role: "parkplatz", sharedWith: [] } : item));
+    }
+
+    function canViewLockedFile(file) {
+      const active = getActiveRole();
+      if (active === "sl") return true;
+      return getSharedRoles(file).includes(active);
+    }
+
+    function renderPlaceholder(mediaBox, tagText, title, pathText) {
+      mediaBox.innerHTML = "";
+      const ph = document.createElement("div");
+      ph.className = "img-placeholder";
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = tagText;
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      const span = document.createElement("span");
+      span.className = "path";
+      span.textContent = pathText;
+      ph.append(tag, strong, span);
+      mediaBox.appendChild(ph);
+    }
+
+    function renderFiles() {
+      const ROLE_LABELS = loadRoleLabels();
+      const files = loadFiles();
+
+      document.querySelectorAll("[data-role-files]").forEach((grid) => {
+        const role = grid.dataset.roleFiles;
+        grid.innerHTML = "";
+        const items = files.filter((f) => getSharedRoles(f).includes(role));
+        if (!items.length) {
+          grid.innerHTML = `<p class="muted">Aktuell keine Dateien freigegeben.</p>`;
+          return;
+        }
+        items.forEach((f) => {
+          const card = document.createElement("div");
+          card.className = "file-card";
+          const mediaBox = document.createElement("div");
+          mediaBox.className = "media-box";
+
+          const lockedForViewer = Boolean(f.pinLocked) && !canViewLockedFile(f);
+          const src = f.dataUrl || f.path;
+          const isImage = Boolean((f.dataUrl && f.dataUrl.startsWith("data:image/")) || (f.path && /\.(png|jpe?g|webp|gif)$/i.test(f.path)));
+
+          if (lockedForViewer) renderPlaceholder(mediaBox, "PIN-GESPERRT", f.title, "Nur mit passendem PIN sichtbar");
+          else if (isImage && src) {
+            const img = document.createElement("img");
+            img.src = src;
+            img.alt = f.title;
+            img.addEventListener("error", () => renderPlaceholder(mediaBox, "BILD AUSSTEHEND", f.title, f.path || "Kein Pfad"));
+            mediaBox.appendChild(img);
+          } else renderPlaceholder(mediaBox, "BILD AUSSTEHEND", f.title, f.path || "Kein Pfad");
+
+          const badgeRow = document.createElement("div");
+          badgeRow.className = "row";
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = ROLE_LABELS[role] || role;
+          badgeRow.appendChild(badge);
+          if (f.pinLocked) {
+            const lockBadge = document.createElement("span");
+            lockBadge.className = "badge locked";
+            lockBadge.textContent = "PIN-Sperre";
+            badgeRow.appendChild(lockBadge);
+          }
+
+          card.append(mediaBox, badgeRow);
+          const title = document.createElement("strong");
+          title.textContent = f.title;
+          const meta = document.createElement("span");
+          meta.className = "muted";
+          meta.textContent = lockedForViewer ? "Inhalt durch PIN geschützt" : (f.path || "Lokaler Upload");
+          card.append(title, meta);
+
+          if (!lockedForViewer && src) {
+            const a = document.createElement("a");
+            a.href = src; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = "Datei öffnen";
+            a.style.color = "var(--accent)"; a.style.fontSize = "13px";
+            card.appendChild(a);
+          }
+          grid.appendChild(card);
+        });
+      });
+
+      const parkWrap = document.getElementById("slParkplatzList");
+      if (parkWrap) {
+        parkWrap.innerHTML = "";
+        const parked = files.filter((f) => f.role === "parkplatz" || getSharedRoles(f).length === 0);
+        if (!parked.length) {
+          parkWrap.innerHTML = `<p class="muted">Keine Bilder im Parkplatz.</p>`;
+        } else {
+          parked.forEach((f) => {
+            const shared = getSharedRoles(f);
+            const row = document.createElement("div");
+            row.className = "gm-row";
+            row.innerHTML = `<div><strong>${escapeAttr(f.title)}</strong><div class="muted">${escapeAttr(f.path || "Lokaler Upload")}</div></div>`;
+            const ctrls = document.createElement("div");
+            ctrls.className = "row";
+
+            ALL_SHARE_ROLES.forEach((r) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              const active = shared.includes(r);
+              btn.className = active ? "ok" : "";
+              btn.textContent = (active ? "✓ " : "") + (ROLE_LABELS[r] || r);
+              btn.addEventListener("click", () => toggleShareRole(f.id, r));
+              ctrls.appendChild(btn);
+            });
+
+            const allBtn = document.createElement("button");
+            allBtn.type = "button";
+            allBtn.className = "primary";
+            allBtn.textContent = "Für alle freigeben";
+            allBtn.addEventListener("click", () => shareWithAll(f.id));
+            ctrls.appendChild(allBtn);
+
+            row.appendChild(ctrls);
+            parkWrap.appendChild(row);
+          });
+        }
+      }
+
+      const gmList = document.getElementById("gmFileList");
+      if (gmList) {
+        gmList.innerHTML = "";
+        files.forEach((f) => {
+          const shared = getSharedRoles(f);
+          const row = document.createElement("div");
+          row.className = "gm-row";
+          const sharedText = shared.length ? shared.map((r) => ROLE_LABELS[r] || r).join(", ") : "Niemand";
+          row.innerHTML = `<div><strong>${escapeAttr(f.title)}</strong><div class="muted">${escapeAttr(f.path || "Lokaler Upload")} · Freigegeben: ${escapeAttr(sharedText)}</div></div>`;
+          const ctrls = document.createElement("div");
+          ctrls.className = "row";
+
+          const lockBtn = document.createElement("button");
+          lockBtn.type = "button";
+          lockBtn.className = f.pinLocked ? "warn" : "";
+          lockBtn.textContent = f.pinLocked ? "PIN-Sperre: AN" : "PIN-Sperre: AUS";
+          lockBtn.addEventListener("click", () => saveFiles(loadFiles().map((x) => x.id === f.id ? { ...x, pinLocked: !x.pinLocked } : x)));
+
+          const allBtn = document.createElement("button");
+          allBtn.type = "button";
+          allBtn.className = "primary";
+          allBtn.textContent = "Alle";
+          allBtn.addEventListener("click", () => shareWithAll(f.id));
+
+          const parkBtn = document.createElement("button");
+          parkBtn.type = "button";
+          parkBtn.textContent = "In Parkplatz";
+          parkBtn.addEventListener("click", () => moveBackToParkplatz(f.id));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger";
+          delBtn.textContent = "Entfernen";
+          delBtn.addEventListener("click", () => saveFiles(loadFiles().filter((x) => x.id !== f.id)));
+
+          ctrls.append(lockBtn, allBtn, parkBtn, delBtn);
+          row.appendChild(ctrls);
+          gmList.appendChild(row);
+        });
+      }
+    }
+
+    function loadInventories() {
+      try {
+        const raw = localStorage.getItem(STORAGE_INV);
+        return raw ? { ...cloneData(DEFAULT_INVENTORIES), ...JSON.parse(raw) } : cloneData(DEFAULT_INVENTORIES);
+      } catch { return cloneData(DEFAULT_INVENTORIES); }
+    }
+    function saveInventories(data) { localStorage.setItem(STORAGE_INV, JSON.stringify(data)); renderInventories(); }
+
+    function renderInventories() {
+      const ROLE_LABELS = loadRoleLabels();
+      const invs = loadInventories();
+      document.querySelectorAll("[data-inv-panel]").forEach((panel) => {
+        const role = panel.dataset.invPanel;
+        const list = invs[role] || [];
+        panel.innerHTML = `
+          <div class="card">
+            <h3>Inventar – ${escapeAttr(ROLE_LABELS[role] || role)}</h3>
+            <div class="row" style="margin-bottom:10px;">
+              <input type="text" id="invName-${role}" placeholder="Gegenstand" style="flex:2;min-width:160px;" />
+              <input type="number" id="invQty-${role}" value="1" min="1" style="width:82px;" />
+              <input type="text" id="invNote-${role}" placeholder="Notiz" style="flex:2;min-width:140px;" />
+              <button type="button" class="primary" id="invAdd-${role}">Hinzufügen</button>
+            </div>
+            <div id="invRows-${role}"></div>
+          </div>
+        `;
+
+        const rows = panel.querySelector(`#invRows-${role}`);
+        if (!list.length) rows.innerHTML = `<p class="muted">Inventar ist leer.</p>`;
+        list.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "gm-row";
+          row.innerHTML = `<div><strong>${escapeAttr(item.name)}</strong> <span class="badge">x${Number(item.qty) || 0}</span><div class="muted">${escapeAttr(item.note || "")}</div></div>`;
+          const ctrls = document.createElement("div");
+          ctrls.className = "row";
+
+          const minus = document.createElement("button");
+          minus.type = "button"; minus.textContent = "−";
+          minus.addEventListener("click", () => {
+            const next = loadInventories();
+            next[role] = (next[role] || []).map((x) => x.id === item.id ? { ...x, qty: Math.max(0, (Number(x.qty) || 0) - 1) } : x);
+            saveInventories(next);
+          });
+
+          const plus = document.createElement("button");
+          plus.type = "button"; plus.textContent = "+";
+          plus.addEventListener("click", () => {
+            const next = loadInventories();
+            next[role] = (next[role] || []).map((x) => x.id === item.id ? { ...x, qty: (Number(x.qty) || 0) + 1 } : x);
+            saveInventories(next);
+          });
+
+          const del = document.createElement("button");
+          del.type = "button"; del.className = "danger"; del.textContent = "Löschen";
+          del.addEventListener("click", () => {
+            const next = loadInventories();
+            next[role] = (next[role] || []).filter((x) => x.id !== item.id);
+            saveInventories(next);
+          });
+
+          ctrls.append(minus, plus, del);
+          row.appendChild(ctrls);
+          rows.appendChild(row);
+        });
+
+        panel.querySelector(`#invAdd-${role}`).addEventListener("click", () => {
+          const name = panel.querySelector(`#invName-${role}`).value.trim();
+          const qty = Math.max(1, Number(panel.querySelector(`#invQty-${role}`).value || 1));
+          const note = panel.querySelector(`#invNote-${role}`).value.trim();
+          if (!name) return;
+          const next = loadInventories();
+          next[role] = [...(next[role] || []), { id: "inv_" + Date.now(), name, qty, note }];
+          saveInventories(next);
+        });
+      });
+    }
+
+    function loadSheets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SHEETS);
+        return raw ? { ...cloneData(DEFAULT_SHEETS), ...JSON.parse(raw) } : cloneData(DEFAULT_SHEETS);
+      } catch { return cloneData(DEFAULT_SHEETS); }
+    }
+    function saveSheets(sheets) { localStorage.setItem(STORAGE_SHEETS, JSON.stringify(sheets)); renderSheets(); }
+
+    function sheetFormHtml(role, s, editable) {
+      const ROLE_LABELS = loadRoleLabels();
+      const dis = editable ? "" : "disabled";
+      return `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <h3 style="margin:0;">How to be a Hero – ${escapeAttr(ROLE_LABELS[role] || role)}</h3>
+            <span class="badge ${editable ? "" : "locked"}">${editable ? "SL-Bearbeitung aktiv" : "Nur Lesezugriff (SL-gesperrt)"}</span>
+          </div>
+          <div class="grid-3">
+            <div class="htbah-stat"><label>Charaktername</label><input data-sf="name" value="${escapeAttr(s.name || "")}" ${dis} /></div>
+            <div class="htbah-stat"><label>Konzept</label><input data-sf="concept" value="${escapeAttr(s.concept || "")}" ${dis} /></div>
+            <div class="htbah-stat"><label>Lebenspunkte (HP)</label><input data-sf="hp" value="${escapeAttr(s.hp || "")}" ${dis} /></div>
+            <div class="htbah-stat"><label>Attribut 1</label><input data-sf="attr1" value="${escapeAttr(s.attr1 || "")}" ${dis} /></div>
+            <div class="htbah-stat"><label>Attribut 2</label><input data-sf="attr2" value="${escapeAttr(s.attr2 || "")}" ${dis} /></div>
+            <div class="htbah-stat"><label>Attribut 3</label><input data-sf="attr3" value="${escapeAttr(s.attr3 || "")}" ${dis} /></div>
+          </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="htbah-stat"><label>Fertigkeiten (HTBAH)</label><textarea data-sf="skills" ${dis}>${escapeAttr(s.skills || "")}</textarea></div>
+            <div class="htbah-stat"><label>Spezialisierung &amp; Notizen</label><textarea data-sf="special" ${dis}>${escapeAttr(s.special || "")}</textarea></div>
+          </div>
+          <div class="htbah-stat" style="margin-top:12px;">
+            <label>SL-Einsatznotizen</label>
+            <textarea data-sf="notes" ${dis}>${escapeAttr(s.notes || "")}</textarea>
+          </div>
+          ${editable ? `<div class="row" style="margin-top:12px;"><button type="button" class="primary" data-save-sheet="${role}">Bogen speichern</button><span class="ok-msg" data-sheet-msg="${role}"></span></div>` : ""}
+        </div>
+      `;
+    }
+
+    function renderSheets() {
+      const sheets = loadSheets();
+      const isSl = getActiveRole() === "sl";
+
+      document.querySelectorAll("[data-sheet-panel]").forEach((panel) => {
+        const role = panel.dataset.sheetPanel;
+        panel.innerHTML = sheetFormHtml(role, sheets[role] || {}, false);
+      });
+
+      if (isSl) renderSlSheetEditor();
+    }
+
+    function renderSlSheetEditor() {
+      const wrap = document.getElementById("slSheetEditor");
+      if (!wrap) return;
+      const sheets = loadSheets();
+      wrap.innerHTML = sheetFormHtml(activeSlSheetRole, sheets[activeSlSheetRole] || {}, true);
+      const saveBtn = wrap.querySelector(`[data-save-sheet="${activeSlSheetRole}"]`);
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          const next = loadSheets();
+          const cur = { ...(next[activeSlSheetRole] || {}) };
+          wrap.querySelectorAll("[data-sf]").forEach((el) => { cur[el.dataset.sf] = el.value; });
+          next[activeSlSheetRole] = cur;
+          saveSheets(next);
+          const msg = wrap.querySelector(`[data-sheet-msg="${activeSlSheetRole}"]`);
+          if (msg) { msg.textContent = "Gespeichert."; setTimeout(() => { msg.textContent = ""; }, 2000); }
+        });
+      }
+    }
+
+    document.querySelectorAll("[data-sl-sheet]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeSlSheetRole = btn.dataset.slSheet;
+        document.querySelectorAll("[data-sl-sheet]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderSlSheetEditor();
+      });
+    });
+
+    document.getElementById("addFileBtn").addEventListener("click", () => {
+      const title = document.getElementById("newFileTitle").value.trim() || "Unbenanntes Handout";
+      const path = document.getElementById("newFilePath").value.trim();
+      const role = document.getElementById("newFileRole").value;
+      const pinLocked = Boolean(document.getElementById("newFilePinLocked").checked);
+      const input = document.getElementById("newFileUpload");
+      const file = input.files && input.files[0];
+
+      const pushEntry = (dataUrl = "") => {
+        const sharedWith = role === "parkplatz" ? [] : [role];
+        const next = [...loadFiles(), { id: "f_" + Date.now(), title, path, role, pinLocked, sharedWith, dataUrl }];
+        try {
+          saveFiles(next);
+          document.getElementById("newFileTitle").value = "";
+          document.getElementById("newFilePath").value = "";
+          input.value = "";
+        } catch {
+          alert("Datei zu groß für localStorage. Bitte im Ordner bilder/ ablegen und den Pfad eintragen.");
+        }
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => pushEntry(reader.result);
+        reader.readAsDataURL(file);
+      } else pushEntry("");
+    });
+
+    document.getElementById("resetFilesBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_FILES);
+      renderFiles();
+    });
+
+    function renderAll() {
+      renderFiles();
+      renderInventories();
+      renderSheets();
+    }
+
+    if ("serviceWorker" in navigator) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register("/cerys-5/sw.js", { scope: "/cerys-5/" });
+          await reg.update();
+          const showUpdateBar = (worker) => {
+            const bar = document.getElementById("updateBar");
+            const btn = document.getElementById("reloadNowBtn");
+            bar.classList.add("show");
+            btn.onclick = () => {
+              if (worker) worker.postMessage({ type: "SKIP_WAITING" });
+              window.location.reload();
+            };
+          };
+          if (reg.waiting) showUpdateBar(reg.waiting);
+          reg.addEventListener("updatefound", () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdateBar(installing);
+            });
+          });
+        } catch (err) { console.error("SW-Fehler:", err); }
+      });
+    }
+
+    applyRoleLabels();
+    applyGateState();
+  </script>
+</body>
+</html>
