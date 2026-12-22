@@ -276,6 +276,8 @@
     .station-hero .media-box { aspect-ratio: 21 / 9; }
 
     .media-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-box.zoomable { cursor: zoom-in; }
+    .media-box.zoomable:hover img { transform: scale(1.02); transition: transform 0.2s ease; }
 
     .img-placeholder {
       padding: 14px;
@@ -386,12 +388,85 @@
     .mono { font-family: var(--mono); }
     .ok-msg { color: var(--ok); font-size: 13px; }
     .err-msg { color: var(--danger); font-size: 13px; margin-top: 8px; }
+
+    /* Lightbox innerhalb der Seite */
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 7, 13, 0.88);
+      backdrop-filter: blur(4px);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-modal.open { display: flex; }
+
+    .lightbox-dialog {
+      width: 100%;
+      max-width: 980px;
+      max-height: 92vh;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lightbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lightbox-stage {
+      background: #050911;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      max-height: 75vh;
+      padding: 8px;
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+    }
   </style>
 </head>
 <body>
   <div class="update-bar" id="updateBar" role="status">
     <span style="font-size:14px;">Neue Version für <strong>Weihnachtsabenteuer 2026</strong> verfügbar.</span>
     <button type="button" class="primary" id="reloadNowBtn">Jetzt aktualisieren</button>
+  </div>
+
+  <!-- LIGHTBOX FÜR GROSSANSICHT IN DER SEITE -->
+  <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <div>
+          <strong id="lightboxTitle">Bildansicht</strong>
+          <div class="muted mono" id="lightboxPath"></div>
+        </div>
+        <button type="button" id="lightboxCloseBtn">Schließen (ESC)</button>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+    </div>
   </div>
 
   <!-- LANDING-PAGE MIT PIN-SPERRE -->
@@ -435,7 +510,7 @@
     <!-- STATION -->
     <section class="panel active" id="panel-station">
       <h2>Stations-Übersicht – Weihnachtsabenteuer 2026</h2>
-      <p class="muted">Dein Charakterbogen ist strikt über deinen persönlichen PIN geschützt. Bilder erscheinen erst nach Eingabe des jeweiligen Bild-PINs.</p>
+      <p class="muted">Dein Charakterbogen ist strikt über deinen persönlichen PIN geschützt. Bilder erscheinen erst nach Eingabe des jeweiligen Bild-PINs und öffnen sich per Klick direkt groß.</p>
       <div class="station-hero">
         <div class="media-box" id="stationHeroMedia"></div>
         <div class="row" style="justify-content:space-between;">
@@ -443,13 +518,13 @@
             <strong>Cerys-5 Orbitalstation</strong>
             <div class="muted mono">bilder/cerys5.png</div>
           </div>
-          <a href="bilder/cerys5.png" target="_blank" rel="noopener" style="color:var(--accent);font-size:13px;">Datei öffnen</a>
+          <button type="button" class="primary" id="stationHeroZoomBtn">Großansicht</button>
         </div>
       </div>
 
       <div style="margin-top:20px;">
-        <h3>Weitere Stations-Aufnahmen (PIN-Freigabe)</h3>
-        <p class="muted">Diese Aufnahmen werden erst nach und nach durch den jeweiligen Bild-PIN sichtbar.</p>
+        <h3>Weitere Stations-Aufnahmen (Scan 1 – 8, PIN-Freigabe)</h3>
+        <p class="muted">Diese Platzhalter-Scans werden erst nach und nach durch den jeweiligen Bild-PIN sichtbar.</p>
         <div class="files-grid" data-station-files></div>
       </div>
     </section>
@@ -554,10 +629,14 @@
     };
 
     const STATION_IMAGES = [
-      { id: "stat_ring", role: "station", title: "Orbitalring & Schuttgürtel", path: "bilder/ring_erde.png", pin: "4001" },
-      { id: "stat_dock", role: "station", title: "Andockschleuse 04", path: "bilder/dock04.png", pin: "4002" },
-      { id: "stat_buoy", role: "station", title: "Wurmsprung-Boje", path: "bilder/wormhole_buoy.png", pin: "4003" },
-      { id: "stat_fest", role: "station", title: "Fest der Heimkehr – Halle", path: "bilder/fest_halle.png", pin: "4004" }
+      { id: "stat_scan_1", role: "station", title: "Scan 1", path: "bilder/scan1.png", pin: "4001" },
+      { id: "stat_scan_2", role: "station", title: "Scan 2", path: "bilder/scan2.png", pin: "4002" },
+      { id: "stat_scan_3", role: "station", title: "Scan 3", path: "bilder/scan3.png", pin: "4003" },
+      { id: "stat_scan_4", role: "station", title: "Scan 4", path: "bilder/scan4.png", pin: "4004" },
+      { id: "stat_scan_5", role: "station", title: "Scan 5", path: "bilder/scan5.png", pin: "4005" },
+      { id: "stat_scan_6", role: "station", title: "Scan 6", path: "bilder/scan6.png", pin: "4006" },
+      { id: "stat_scan_7", role: "station", title: "Scan 7", path: "bilder/scan7.png", pin: "4007" },
+      { id: "stat_scan_8", role: "station", title: "Scan 8", path: "bilder/scan8.png", pin: "4008" }
     ];
 
     const FIXED_IMAGES = [
@@ -654,6 +733,31 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
     }
+
+    function openLightbox(title, path) {
+      const modal = document.getElementById("lightboxModal");
+      const img = document.getElementById("lightboxImg");
+      document.getElementById("lightboxTitle").textContent = title;
+      document.getElementById("lightboxPath").textContent = path;
+      img.alt = title;
+      img.src = path;
+      modal.classList.add("open");
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById("lightboxModal");
+      const img = document.getElementById("lightboxImg");
+      modal.classList.remove("open");
+      img.src = "";
+    }
+
+    document.getElementById("lightboxCloseBtn").addEventListener("click", closeLightbox);
+    document.getElementById("lightboxModal").addEventListener("click", (e) => {
+      if (e.target.id === "lightboxModal") closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeLightbox();
+    });
 
     function getActiveRole() { return sessionStorage.getItem(SESSION_ROLE) || ""; }
     function setActiveRole(role) {
@@ -763,11 +867,19 @@
       const box = document.getElementById("stationHeroMedia");
       if (!box) return;
       box.innerHTML = "";
+      box.classList.add("zoomable");
       const img = document.createElement("img");
       img.src = STATION_IMAGE.path;
       img.alt = STATION_IMAGE.title;
-      img.addEventListener("error", () => renderPlaceholder(box, "BILD AUSSTEHEND", STATION_IMAGE.title, STATION_IMAGE.path));
+      img.addEventListener("error", () => {
+        box.classList.remove("zoomable");
+        renderPlaceholder(box, "BILD AUSSTEHEND", STATION_IMAGE.title, STATION_IMAGE.path);
+      });
+      box.onclick = () => openLightbox(STATION_IMAGE.title, STATION_IMAGE.path);
       box.appendChild(img);
+
+      const zoomBtn = document.getElementById("stationHeroZoomBtn");
+      if (zoomBtn) zoomBtn.onclick = () => openLightbox(STATION_IMAGE.title, STATION_IMAGE.path);
     }
 
     function buildImageCard(f, unlocked) {
@@ -781,10 +893,16 @@
       if (!isUnlocked) {
         renderPlaceholder(mediaBox, "PIN ERFORDERLICH", f.title, "Bild bis zur PIN-Eingabe verborgen");
       } else {
+        mediaBox.classList.add("zoomable");
         const img = document.createElement("img");
         img.src = f.path;
         img.alt = f.title;
-        img.addEventListener("error", () => renderPlaceholder(mediaBox, "BILD AUSSTEHEND", f.title, f.path));
+        img.addEventListener("error", () => {
+          mediaBox.classList.remove("zoomable");
+          mediaBox.onclick = null;
+          renderPlaceholder(mediaBox, "BILD AUSSTEHEND", f.title, f.path);
+        });
+        mediaBox.onclick = () => openLightbox(f.title, f.path);
         mediaBox.appendChild(img);
       }
 
@@ -825,14 +943,12 @@
         row.append(inp, btn, err);
         card.appendChild(row);
       } else {
-        const a = document.createElement("a");
-        a.href = f.path;
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.textContent = "Datei öffnen";
-        a.style.color = "var(--accent)";
-        a.style.fontSize = "13px";
-        card.appendChild(a);
+        const zoomBtn = document.createElement("button");
+        zoomBtn.type = "button";
+        zoomBtn.textContent = "Großansicht";
+        zoomBtn.style.width = "fit-content";
+        zoomBtn.addEventListener("click", () => openLightbox(f.title, f.path));
+        card.appendChild(zoomBtn);
       }
 
       return card;
