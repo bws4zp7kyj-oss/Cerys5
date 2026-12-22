@@ -446,6 +446,12 @@
           <a href="bilder/cerys5.png" target="_blank" rel="noopener" style="color:var(--accent);font-size:13px;">Datei öffnen</a>
         </div>
       </div>
+
+      <div style="margin-top:20px;">
+        <h3>Weitere Stations-Aufnahmen (PIN-Freigabe)</h3>
+        <p class="muted">Diese Aufnahmen werden erst nach und nach durch den jeweiligen Bild-PIN sichtbar.</p>
+        <div class="files-grid" data-station-files></div>
+      </div>
     </section>
 
     <!-- KLA4 (CREW) -->
@@ -504,7 +510,7 @@
       </div>
 
       <div class="card" style="margin-top:14px;">
-        <h3>Bild-PINs für Spieler (SL-Übersicht)</h3>
+        <h3>Bild-PINs für Station &amp; Spieler (SL-Übersicht)</h3>
         <div id="slImagePinTable"></div>
         <div class="row" style="margin-top:12px;">
           <button type="button" class="danger" id="resetSessionLocksBtn">Alle Bild-Entsperrungen dieser Sitzung zurücksetzen</button>
@@ -547,7 +553,15 @@
       path: "bilder/cerys5.png"
     };
 
+    const STATION_IMAGES = [
+      { id: "stat_ring", role: "station", title: "Orbitalring & Schuttgürtel", path: "bilder/ring_erde.png", pin: "4001" },
+      { id: "stat_dock", role: "station", title: "Andockschleuse 04", path: "bilder/dock04.png", pin: "4002" },
+      { id: "stat_buoy", role: "station", title: "Wurmsprung-Boje", path: "bilder/wormhole_buoy.png", pin: "4003" },
+      { id: "stat_fest", role: "station", title: "Fest der Heimkehr – Halle", path: "bilder/fest_halle.png", pin: "4004" }
+    ];
+
     const FIXED_IMAGES = [
+      ...STATION_IMAGES,
       { id: "arch_egypt", role: "archaeologie", title: "Ägypten-Scan", path: "bilder/egypt.png", pin: "4101" },
       { id: "arch_greek", role: "archaeologie", title: "Griechenland-Scan", path: "bilder/greek.png", pin: "4102" },
       { id: "arch_maya", role: "archaeologie", title: "Maya-Scan", path: "bilder/maya.png", pin: "4103" },
@@ -756,82 +770,88 @@
       box.appendChild(img);
     }
 
+    function buildImageCard(f, unlocked) {
+      const isUnlocked = Boolean(unlocked[f.id]);
+      const card = document.createElement("div");
+      card.className = "file-card";
+
+      const mediaBox = document.createElement("div");
+      mediaBox.className = "media-box";
+
+      if (!isUnlocked) {
+        renderPlaceholder(mediaBox, "PIN ERFORDERLICH", f.title, "Bild bis zur PIN-Eingabe verborgen");
+      } else {
+        const img = document.createElement("img");
+        img.src = f.path;
+        img.alt = f.title;
+        img.addEventListener("error", () => renderPlaceholder(mediaBox, "BILD AUSSTEHEND", f.title, f.path));
+        mediaBox.appendChild(img);
+      }
+
+      const badgeRow = document.createElement("div");
+      badgeRow.className = "row";
+      badgeRow.innerHTML = `
+        <span class="badge">${escapeAttr(ROLE_LABELS[f.role])}</span>
+        <span class="badge ${isUnlocked ? "" : "locked"}">${isUnlocked ? "Entsperrt" : "PIN-Sperre"}</span>
+      `;
+      card.append(mediaBox, badgeRow);
+
+      const title = document.createElement("strong");
+      title.textContent = f.title;
+      const meta = document.createElement("span");
+      meta.className = "muted mono";
+      meta.textContent = isUnlocked ? f.path : "PIN eingeben zum Anzeigen";
+      card.append(title, meta);
+
+      if (!isUnlocked) {
+        const row = document.createElement("div");
+        row.className = "row";
+        const inp = document.createElement("input");
+        inp.type = "password";
+        inp.placeholder = "Bild-PIN";
+        inp.style.width = "120px";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "primary";
+        btn.textContent = "Freischalten";
+        const err = document.createElement("span");
+        err.className = "err-msg";
+        err.style.marginTop = "0";
+        const tryUnlock = () => {
+          if (!unlockImage(f.id, inp.value)) err.textContent = "Falscher PIN";
+        };
+        btn.addEventListener("click", tryUnlock);
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+        row.append(inp, btn, err);
+        card.appendChild(row);
+      } else {
+        const a = document.createElement("a");
+        a.href = f.path;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = "Datei öffnen";
+        a.style.color = "var(--accent)";
+        a.style.fontSize = "13px";
+        card.appendChild(a);
+      }
+
+      return card;
+    }
+
     function renderFiles() {
       renderStationHero();
       const unlocked = getUnlockedImages();
+
+      document.querySelectorAll("[data-station-files]").forEach((grid) => {
+        grid.innerHTML = "";
+        STATION_IMAGES.forEach((f) => grid.appendChild(buildImageCard(f, unlocked)));
+      });
 
       document.querySelectorAll("[data-role-files]").forEach((grid) => {
         const targetRole = grid.dataset.roleFiles;
         grid.innerHTML = "";
         const items = FIXED_IMAGES.filter((f) => f.role === targetRole);
-
-        items.forEach((f) => {
-          const isUnlocked = Boolean(unlocked[f.id]);
-          const card = document.createElement("div");
-          card.className = "file-card";
-
-          const mediaBox = document.createElement("div");
-          mediaBox.className = "media-box";
-
-          if (!isUnlocked) {
-            renderPlaceholder(mediaBox, "PIN ERFORDERLICH", f.title, "Bild bis zur PIN-Eingabe verborgen");
-          } else {
-            const img = document.createElement("img");
-            img.src = f.path;
-            img.alt = f.title;
-            img.addEventListener("error", () => renderPlaceholder(mediaBox, "BILD AUSSTEHEND", f.title, f.path));
-            mediaBox.appendChild(img);
-          }
-
-          const badgeRow = document.createElement("div");
-          badgeRow.className = "row";
-          badgeRow.innerHTML = `
-            <span class="badge">${escapeAttr(ROLE_LABELS[f.role])}</span>
-            <span class="badge ${isUnlocked ? "" : "locked"}">${isUnlocked ? "Entsperrt" : "PIN-Sperre"}</span>
-          `;
-          card.append(mediaBox, badgeRow);
-
-          const title = document.createElement("strong");
-          title.textContent = f.title;
-          const meta = document.createElement("span");
-          meta.className = "muted mono";
-          meta.textContent = isUnlocked ? f.path : "PIN eingeben zum Anzeigen";
-          card.append(title, meta);
-
-          if (!isUnlocked) {
-            const row = document.createElement("div");
-            row.className = "row";
-            const inp = document.createElement("input");
-            inp.type = "password";
-            inp.placeholder = "Bild-PIN";
-            inp.style.width = "120px";
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "primary";
-            btn.textContent = "Freischalten";
-            const err = document.createElement("span");
-            err.className = "err-msg";
-            err.style.marginTop = "0";
-            const tryUnlock = () => {
-              if (!unlockImage(f.id, inp.value)) err.textContent = "Falscher PIN";
-            };
-            btn.addEventListener("click", tryUnlock);
-            inp.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
-            row.append(inp, btn, err);
-            card.appendChild(row);
-          } else {
-            const a = document.createElement("a");
-            a.href = f.path;
-            a.target = "_blank";
-            a.rel = "noopener";
-            a.textContent = "Datei öffnen";
-            a.style.color = "var(--accent)";
-            a.style.fontSize = "13px";
-            card.appendChild(a);
-          }
-
-          grid.appendChild(card);
-        });
+        items.forEach((f) => grid.appendChild(buildImageCard(f, unlocked)));
       });
 
       const pinTableWrap = document.getElementById("slImagePinTable");
@@ -847,7 +867,7 @@
         `).join("");
         pinTableWrap.innerHTML = `
           <table class="pin-table">
-            <thead><tr><th>Spieler</th><th>Bild</th><th>Datei</th><th>Bild-PIN</th><th>Sitzung</th></tr></thead>
+            <thead><tr><th>Bereich</th><th>Bild</th><th>Datei</th><th>Bild-PIN</th><th>Sitzung</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         `;
