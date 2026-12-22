@@ -275,7 +275,7 @@
 
     .station-hero .media-box { aspect-ratio: 21 / 9; }
 
-    .media-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-box img, .media-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .media-box.zoomable { cursor: zoom-in; }
     .media-box.zoomable:hover img { transform: scale(1.02); transition: transform 0.2s ease; }
 
@@ -389,7 +389,6 @@
     .ok-msg { color: var(--ok); font-size: 13px; }
     .err-msg { color: var(--danger); font-size: 13px; margin-top: 8px; }
 
-    /* Lightbox innerhalb der Seite */
     .lightbox-modal {
       display: none;
       position: fixed;
@@ -438,7 +437,7 @@
       padding: 8px;
     }
 
-    .lightbox-stage img {
+    .lightbox-stage img, .lightbox-stage video {
       max-width: 100%;
       max-height: 72vh;
       object-fit: contain;
@@ -458,14 +457,12 @@
     <div class="lightbox-dialog">
       <div class="lightbox-header">
         <div>
-          <strong id="lightboxTitle">Bildansicht</strong>
+          <strong id="lightboxTitle">Medienansicht</strong>
           <div class="muted mono" id="lightboxPath"></div>
         </div>
         <button type="button" id="lightboxCloseBtn">Schließen (ESC)</button>
       </div>
-      <div class="lightbox-stage">
-        <img id="lightboxImg" src="" alt="" />
-      </div>
+      <div class="lightbox-stage"></div>
     </div>
   </div>
 
@@ -510,7 +507,7 @@
     <!-- STATION -->
     <section class="panel active" id="panel-station">
       <h2>Stations-Übersicht – Weihnachtsabenteuer 2026</h2>
-      <p class="muted">Dein Charakterbogen ist strikt über deinen persönlichen PIN geschützt. Bilder erscheinen erst nach Eingabe des jeweiligen Bild-PINs und öffnen sich per Klick direkt groß.</p>
+      <p class="muted">Dein Charakterbogen ist strikt über deinen persönlichen PIN geschützt. Bilder und Videos erscheinen erst nach Eingabe des jeweiligen Bild-PINs und öffnen sich per Klick direkt groß.</p>
       <div class="station-hero">
         <div class="media-box" id="stationHeroMedia"></div>
         <div class="row" style="justify-content:space-between;">
@@ -524,7 +521,7 @@
 
       <div style="margin-top:20px;">
         <h3>Weitere Stations-Aufnahmen (Scan 1 – 8, PIN-Freigabe)</h3>
-        <p class="muted">Diese Platzhalter-Scans werden erst nach und nach durch den jeweiligen Bild-PIN sichtbar.</p>
+        <p class="muted">Diese Scans werden erst nach und nach durch den jeweiligen Bild-PIN sichtbar.</p>
         <div class="files-grid" data-station-files></div>
       </div>
     </section>
@@ -629,24 +626,24 @@
     };
 
     const STATION_IMAGES = [
-      { id: "stat_scan_1", role: "station", title: "Scan 1", path: "bilder/scan1.png", pin: "4001" },
-      { id: "stat_scan_2", role: "station", title: "Scan 2", path: "bilder/scan2.png", pin: "4002" },
-      { id: "stat_scan_3", role: "station", title: "Scan 3", path: "bilder/scan3.png", pin: "4003" },
-      { id: "stat_scan_4", role: "station", title: "Scan 4", path: "bilder/scan4.png", pin: "4004" },
-      { id: "stat_scan_5", role: "station", title: "Scan 5", path: "bilder/scan5.png", pin: "4005" },
-      { id: "stat_scan_6", role: "station", title: "Scan 6", path: "bilder/scan6.png", pin: "4006" },
-      { id: "stat_scan_7", role: "station", title: "Scan 7", path: "bilder/scan7.png", pin: "4007" },
-      { id: "stat_scan_8", role: "station", title: "Scan 8", path: "bilder/scan8.png", pin: "4008" }
+      { id: "stat_scan_1", role: "station", title: "Scan 1", pin: "4001", media: [{ type: "image", path: "Bilder/erde.png", label: "Erde" }] },
+      { id: "stat_scan_2", role: "station", title: "Scan 2", pin: "4002", media: [{ type: "video", path: "kling_20261222_VIDEO_Animate_th_6096_0.mp4", label: "Übertragung (Video)" }] },
+      { id: "stat_scan_3", role: "station", title: "Scan 3", pin: "4003", media: [{ type: "image", path: "bilder/multitranslatoren.png", label: "Multitranslatoren" }] },
+      { id: "stat_scan_4", role: "station", title: "Scan 4", pin: "4004", media: [{ type: "image", path: "bilder/starbucks.png", label: "Starbucks-Emblem" }] },
+      { id: "stat_scan_5", role: "station", title: "Scan 5", pin: "4005", media: [{ type: "image", path: "bilder/schneeflocke.png", label: "Schneeflocke" }] },
+      { id: "stat_scan_6", role: "station", title: "Scan 6", pin: "4006", media: [{ type: "image", path: "bilder/Station.png", label: "Station" }] },
+      { id: "stat_scan_7", role: "station", title: "Scan 7", pin: "4007", media: [{ type: "image", path: "bilder/scan6.png", label: "Scan 6" }] },
+      { id: "stat_scan_8", role: "station", title: "Scan 8", pin: "4008", media: [{ type: "image", path: "bilder/scan7.png", label: "Scan 7" }] }
     ];
 
     const FIXED_IMAGES = [
       ...STATION_IMAGES,
-      { id: "arch_egypt", role: "archaeologie", title: "Ägypten-Scan", path: "bilder/egypt.png", pin: "4101" },
-      { id: "arch_greek", role: "archaeologie", title: "Griechenland-Scan", path: "bilder/greek.png", pin: "4102" },
-      { id: "arch_maya", role: "archaeologie", title: "Maya-Scan", path: "bilder/maya.png", pin: "4103" },
-      { id: "arch_kath", role: "archaeologie", title: "Katholisch-Scan", path: "bilder/katholisch.png", pin: "4104" },
-      { id: "konz_secret", role: "konzern", title: "Geheimakte", path: "bilder/secret.png", pin: "4201" },
-      { id: "crew_proto", role: "heimkehr", title: "Bordprotokoll", path: "bilder/protokoll.png", pin: "4301" }
+      { id: "arch_egypt", role: "archaeologie", title: "Ägypten-Scan", pin: "4101", media: [{ type: "image", path: "bilder/egypt.png", label: "Ägypten-Scan" }] },
+      { id: "arch_greek", role: "archaeologie", title: "Griechenland-Scan", pin: "4102", media: [{ type: "image", path: "bilder/greek.png", label: "Griechenland-Scan" }] },
+      { id: "arch_maya", role: "archaeologie", title: "Maya-Scan", pin: "4103", media: [{ type: "image", path: "bilder/maya.png", label: "Maya-Scan" }] },
+      { id: "arch_kath", role: "archaeologie", title: "Katholisch-Scan", pin: "4104", media: [{ type: "image", path: "bilder/katholisch.png", label: "Katholisch-Scan" }] },
+      { id: "konz_secret", role: "konzern", title: "Geheimakte", pin: "4201", media: [{ type: "image", path: "bilder/secret.png", label: "Geheimakte" }] },
+      { id: "crew_proto", role: "heimkehr", title: "Bordprotokoll", pin: "4301", media: [{ type: "image", path: "bilder/protokoll.png", label: "Bordprotokoll" }] }
     ];
 
     const SKILL_SUGGESTIONS = {
@@ -734,21 +731,34 @@
         .replace(/>/g, "&gt;");
     }
 
-    function openLightbox(title, path) {
+    function openLightbox(title, path, type = "image") {
       const modal = document.getElementById("lightboxModal");
-      const img = document.getElementById("lightboxImg");
+      const stage = modal.querySelector(".lightbox-stage");
       document.getElementById("lightboxTitle").textContent = title;
       document.getElementById("lightboxPath").textContent = path;
-      img.alt = title;
-      img.src = path;
+      stage.innerHTML = "";
+
+      if (type === "video") {
+        const vid = document.createElement("video");
+        vid.src = path;
+        vid.controls = true;
+        vid.autoplay = true;
+        vid.playsInline = true;
+        stage.appendChild(vid);
+      } else {
+        const img = document.createElement("img");
+        img.src = path;
+        img.alt = title;
+        stage.appendChild(img);
+      }
       modal.classList.add("open");
     }
 
     function closeLightbox() {
       const modal = document.getElementById("lightboxModal");
-      const img = document.getElementById("lightboxImg");
+      const stage = modal.querySelector(".lightbox-stage");
       modal.classList.remove("open");
-      img.src = "";
+      stage.innerHTML = "";
     }
 
     document.getElementById("lightboxCloseBtn").addEventListener("click", closeLightbox);
@@ -875,36 +885,23 @@
         box.classList.remove("zoomable");
         renderPlaceholder(box, "BILD AUSSTEHEND", STATION_IMAGE.title, STATION_IMAGE.path);
       });
-      box.onclick = () => openLightbox(STATION_IMAGE.title, STATION_IMAGE.path);
+      box.onclick = () => openLightbox(STATION_IMAGE.title, STATION_IMAGE.path, "image");
       box.appendChild(img);
 
       const zoomBtn = document.getElementById("stationHeroZoomBtn");
-      if (zoomBtn) zoomBtn.onclick = () => openLightbox(STATION_IMAGE.title, STATION_IMAGE.path);
+      if (zoomBtn) zoomBtn.onclick = () => openLightbox(STATION_IMAGE.title, STATION_IMAGE.path, "image");
+    }
+
+    function getEntryMedia(f) {
+      if (Array.isArray(f.media) && f.media.length) return f.media;
+      return [{ type: f.type || "image", path: f.path || "", label: f.title }];
     }
 
     function buildImageCard(f, unlocked) {
       const isUnlocked = Boolean(unlocked[f.id]);
+      const entries = getEntryMedia(f);
       const card = document.createElement("div");
       card.className = "file-card";
-
-      const mediaBox = document.createElement("div");
-      mediaBox.className = "media-box";
-
-      if (!isUnlocked) {
-        renderPlaceholder(mediaBox, "PIN ERFORDERLICH", f.title, "Bild bis zur PIN-Eingabe verborgen");
-      } else {
-        mediaBox.classList.add("zoomable");
-        const img = document.createElement("img");
-        img.src = f.path;
-        img.alt = f.title;
-        img.addEventListener("error", () => {
-          mediaBox.classList.remove("zoomable");
-          mediaBox.onclick = null;
-          renderPlaceholder(mediaBox, "BILD AUSSTEHEND", f.title, f.path);
-        });
-        mediaBox.onclick = () => openLightbox(f.title, f.path);
-        mediaBox.appendChild(img);
-      }
 
       const badgeRow = document.createElement("div");
       badgeRow.className = "row";
@@ -912,16 +909,17 @@
         <span class="badge">${escapeAttr(ROLE_LABELS[f.role])}</span>
         <span class="badge ${isUnlocked ? "" : "locked"}">${isUnlocked ? "Entsperrt" : "PIN-Sperre"}</span>
       `;
-      card.append(mediaBox, badgeRow);
 
       const title = document.createElement("strong");
       title.textContent = f.title;
-      const meta = document.createElement("span");
-      meta.className = "muted mono";
-      meta.textContent = isUnlocked ? f.path : "PIN eingeben zum Anzeigen";
-      card.append(title, meta);
+      card.append(badgeRow, title);
 
       if (!isUnlocked) {
+        const mediaBox = document.createElement("div");
+        mediaBox.className = "media-box";
+        renderPlaceholder(mediaBox, "PIN ERFORDERLICH", f.title, `${entries.length} Datei(en) bis zur PIN-Eingabe verborgen`);
+        card.appendChild(mediaBox);
+
         const row = document.createElement("div");
         row.className = "row";
         const inp = document.createElement("input");
@@ -943,12 +941,45 @@
         row.append(inp, btn, err);
         card.appendChild(row);
       } else {
-        const zoomBtn = document.createElement("button");
-        zoomBtn.type = "button";
-        zoomBtn.textContent = "Großansicht";
-        zoomBtn.style.width = "fit-content";
-        zoomBtn.addEventListener("click", () => openLightbox(f.title, f.path));
-        card.appendChild(zoomBtn);
+        entries.forEach((m) => {
+          const mediaBox = document.createElement("div");
+          mediaBox.className = "media-box zoomable";
+
+          if (m.type === "video") {
+            const vid = document.createElement("video");
+            vid.src = m.path;
+            vid.controls = true;
+            vid.playsInline = true;
+            mediaBox.appendChild(vid);
+          } else {
+            const img = document.createElement("img");
+            img.src = m.path;
+            img.alt = m.label || f.title;
+            img.addEventListener("error", () => {
+              mediaBox.classList.remove("zoomable");
+              renderPlaceholder(mediaBox, "DATEI FEHLT", m.label || f.title, m.path);
+            });
+            mediaBox.appendChild(img);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "row";
+          meta.style.justifyContent = "space-between";
+          meta.innerHTML = `<span class="muted mono" style="font-size:12px;">${escapeAttr(m.path)}</span>`;
+
+          const zoomLabel = `${f.title}${m.label ? " – " + m.label : ""}`;
+          const zoomBtn = document.createElement("button");
+          zoomBtn.type = "button";
+          zoomBtn.textContent = "Großansicht";
+          zoomBtn.addEventListener("click", () => openLightbox(zoomLabel, m.path, m.type || "image"));
+
+          mediaBox.addEventListener("click", (e) => {
+            if (e.target.tagName !== "VIDEO") openLightbox(zoomLabel, m.path, m.type || "image");
+          });
+
+          meta.appendChild(zoomBtn);
+          card.append(mediaBox, meta);
+        });
       }
 
       return card;
@@ -972,18 +1003,21 @@
 
       const pinTableWrap = document.getElementById("slImagePinTable");
       if (pinTableWrap) {
-        const rows = FIXED_IMAGES.map((f) => `
-          <tr>
-            <td>${escapeAttr(ROLE_LABELS[f.role])}</td>
-            <td>${escapeAttr(f.title)}</td>
-            <td class="mono">${escapeAttr(f.path)}</td>
-            <td class="mono"><strong>${escapeAttr(f.pin)}</strong></td>
-            <td><span class="badge ${unlocked[f.id] ? "" : "locked"}">${unlocked[f.id] ? "Entsperrt" : "Gesperrt"}</span></td>
-          </tr>
-        `).join("");
+        const rows = FIXED_IMAGES.map((f) => {
+          const paths = getEntryMedia(f).map((m) => m.path).join(", ");
+          return `
+            <tr>
+              <td>${escapeAttr(ROLE_LABELS[f.role])}</td>
+              <td>${escapeAttr(f.title)}</td>
+              <td class="mono">${escapeAttr(paths)}</td>
+              <td class="mono"><strong>${escapeAttr(f.pin)}</strong></td>
+              <td><span class="badge ${unlocked[f.id] ? "" : "locked"}">${unlocked[f.id] ? "Entsperrt" : "Gesperrt"}</span></td>
+            </tr>
+          `;
+        }).join("");
         pinTableWrap.innerHTML = `
           <table class="pin-table">
-            <thead><tr><th>Bereich</th><th>Bild</th><th>Datei</th><th>Bild-PIN</th><th>Sitzung</th></tr></thead>
+            <thead><tr><th>Bereich</th><th>Bild / Scan</th><th>Datei(en)</th><th>PIN</th><th>Sitzung</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         `;
