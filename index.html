@@ -513,7 +513,7 @@
         <div class="row" style="justify-content:space-between;">
           <div>
             <strong>Cerys-5 Orbitalstation</strong>
-            <div class="muted mono">bilder/cerys5.png</div>
+            <div class="muted mono">bilder/cerys5.jpeg</div>
           </div>
           <button type="button" class="primary" id="stationHeroZoomBtn">Großansicht</button>
         </div>
@@ -622,31 +622,57 @@
 
     const STATION_IMAGE = {
       title: "Cerys-5 Orbitalstation",
-      path: "bilder/cerys5.png"
+      path: "bilder/cerys5.jpeg"
     };
 
     const STATION_IMAGES = [
       { id: "stat_scan_1", role: "station", title: "Scan 1", pin: "4001", media: [{ type: "image", path: "bilder/erde.jpeg", label: "Erde" }] },
       { id: "stat_scan_2", role: "station", title: "Scan 2", pin: "4002", media: [{ type: "video", path: "video.mp4", label: "Übertragung (Video)" }] },
       { id: "stat_scan_3", role: "station", title: "Scan 3", pin: "4003", media: [{ type: "image", path: "bilder/station.png", label: "Station" }] },
-      { id: "stat_scan_4", role: "station", title: "Scan 4", pin: "4004", media: [{ type: "image", path: "bilder/multitranslator.png", label: "Multitranslator" }] },
+      { id: "stat_scan_4", role: "station", title: "Scan 4", pin: "4004", media: [{ type: "image", path: "bilder/Multitranlator.png", label: "Multitranslator" }] },
       { id: "stat_scan_5", role: "station", title: "Scan 5", pin: "4005", media: [{ type: "image", path: "bilder/Starbucks.png", label: "Starbucks" }] },
       { id: "stat_scan_6", role: "station", title: "Scan 6", pin: "4006", media: [{ type: "image", path: "bilder/Schneeflocke.png", label: "Schneeflocke" }] },
-      { id: "stat_scan_7", role: "station", title: "Scan 7", pin: "4007", media: [{ type: "image", path: "bilder/Museum.png", label: "Museum" }] },
+      { id: "stat_scan_7", role: "station", title: "Scan 7", pin: "4007", media: [{ type: "image", path: "bilder/museum.png", label: "Museum" }] },
       { id: "stat_scan_8", role: "station", title: "Scan 8", pin: "4008", media: [{ type: "image", path: "bilder/Griffe.png", label: "Griffe" }] },
       { id: "stat_scan_9", role: "station", title: "Scan 9", pin: "4009", media: [{ type: "image", path: "bilder/santaschwert.jpeg", label: "Santaschwert" }] },
-      { id: "stat_scan_10", role: "station", title: "Scan 10", pin: "4010", media: [{ type: "image", path: "bilder/Krampus.png", label: "Krampus" }] }
+      { id: "stat_scan_10", role: "station", title: "Scan 10", pin: "4010", media: [{ type: "image", path: "bilder/krampus.png", label: "Krampus" }] }
     ];
 
     const FIXED_IMAGES = [
       ...STATION_IMAGES,
       { id: "arch_egypt", role: "archaeologie", title: "Ägypten-Scan", pin: "4101", media: [{ type: "image", path: "bilder/egypt.png", label: "Ägypten-Scan" }] },
       { id: "arch_greek", role: "archaeologie", title: "Griechenland-Scan", pin: "4102", media: [{ type: "image", path: "bilder/greek.png", label: "Griechenland-Scan" }] },
-      { id: "arch_maya", role: "archaeologie", title: "Maya-Scan", pin: "4103", media: [{ type: "image", path: "bilder/maya.png", label: "Maya-Scan" }] },
+      { id: "arch_maya", role: "archaeologie", title: "Maya-Scan", pin: "4103", media: [{ type: "image", path: "bilder/maya.png.png", label: "Maya-Scan" }] },
       { id: "arch_kath", role: "archaeologie", title: "Katholisch-Scan", pin: "4104", media: [{ type: "image", path: "bilder/katholisch.png", label: "Katholisch-Scan" }] },
       { id: "konz_secret", role: "konzern", title: "Geheimakte", pin: "4201", media: [{ type: "image", path: "bilder/secret.png", label: "Geheimakte" }] },
       { id: "crew_proto", role: "heimkehr", title: "Bordprotokoll", pin: "4301", media: [{ type: "image", path: "bilder/protokoll.png", label: "Bordprotokoll" }] }
     ];
+
+    const MEDIA_FALLBACKS = {
+      "bilder/cerys5.jpeg": "bilder:cerys5.jpeg",
+      "bilder/erde.jpeg": "bilder:erde.jpeg",
+      "bilder/egypt.png": "bilder:egypt.png",
+      "bilder/greek.png": "bilder:greek.png",
+      "bilder/Griffe.png": "bilder:Griffe.png",
+      "bilder/katholisch.png": "bilder:katholisch.png",
+      "bilder/krampus.png": "bilder:krampus.png",
+      "bilder/maya.png.png": "bilder:maya:.png.png",
+      "bilder/Multitranlator.png": "Bilder:Multitranlator.png",
+      "bilder/museum.png": "bilder:museum.png",
+      "video.mp4": "bilder:video.mp4"
+    };
+
+    function getMediaCandidates(path) {
+      const list = [];
+      const fallback = MEDIA_FALLBACKS[path];
+      if (fallback) list.push(fallback);
+      if (!list.includes(path)) list.push(path);
+      return list;
+    }
+
+    function resolveMediaPath(path) {
+      return MEDIA_FALLBACKS[path] || path;
+    }
 
     const SKILL_SUGGESTIONS = {
       archaeologie: [
@@ -733,17 +759,49 @@
         .replace(/>/g, "&gt;");
     }
 
-    function createVideoElement(path, { autoplay = false } = {}) {
+    function attachImageWithFallback(img, originalPath, onAllFailed) {
+      const candidates = getMediaCandidates(originalPath);
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= candidates.length) {
+          if (onAllFailed) onAllFailed();
+          return;
+        }
+        const current = candidates[idx++];
+        img.dataset.activePath = current;
+        img.src = current;
+      };
+      img.addEventListener("error", tryNext);
+      tryNext();
+    }
+
+    function createVideoElement(originalPath, { autoplay = false, onAllFailed = null } = {}) {
       const vid = document.createElement("video");
       vid.controls = true;
       vid.playsInline = true;
       vid.preload = "metadata";
       if (autoplay) vid.autoplay = true;
 
-      const src = document.createElement("source");
-      src.src = path;
-      src.type = "video/mp4";
-      vid.appendChild(src);
+      const candidates = getMediaCandidates(originalPath);
+      let idx = 0;
+
+      const tryNext = () => {
+        if (idx >= candidates.length) {
+          if (onAllFailed) onAllFailed();
+          return;
+        }
+        const current = candidates[idx++];
+        vid.dataset.activePath = current;
+        vid.innerHTML = "";
+        const src = document.createElement("source");
+        src.src = current;
+        src.type = "video/mp4";
+        vid.appendChild(src);
+        vid.load();
+      };
+
+      vid.addEventListener("error", tryNext, true);
+      tryNext();
       return vid;
     }
 
@@ -751,20 +809,19 @@
       const modal = document.getElementById("lightboxModal");
       const stage = modal.querySelector(".lightbox-stage");
       document.getElementById("lightboxTitle").textContent = title;
-      document.getElementById("lightboxPath").textContent = path;
+      document.getElementById("lightboxPath").textContent = resolveMediaPath(path);
       stage.innerHTML = "";
 
       if (type === "video") {
-        const vid = createVideoElement(path, { autoplay: true });
-        vid.addEventListener("error", () => {
-          renderPlaceholder(stage, "VIDEO FEHLT / CODEC", title, path);
+        const vid = createVideoElement(path, {
+          autoplay: true,
+          onAllFailed: () => renderPlaceholder(stage, "VIDEO FEHLT / CODEC", title, path)
         });
         stage.appendChild(vid);
-        vid.load();
       } else {
         const img = document.createElement("img");
-        img.src = path;
         img.alt = title;
+        attachImageWithFallback(img, path, () => renderPlaceholder(stage, "DATEI FEHLT", title, path));
         stage.appendChild(img);
       }
       modal.classList.add("open");
@@ -901,9 +958,8 @@
       box.innerHTML = "";
       box.classList.add("zoomable");
       const img = document.createElement("img");
-      img.src = STATION_IMAGE.path;
       img.alt = STATION_IMAGE.title;
-      img.addEventListener("error", () => {
+      attachImageWithFallback(img, STATION_IMAGE.path, () => {
         box.classList.remove("zoomable");
         renderPlaceholder(box, "BILD AUSSTEHEND", STATION_IMAGE.title, STATION_IMAGE.path);
       });
@@ -968,17 +1024,17 @@
           mediaBox.className = "media-box zoomable";
 
           if (m.type === "video") {
-            const vid = createVideoElement(m.path);
-            vid.addEventListener("error", () => {
-              mediaBox.classList.remove("zoomable");
-              renderPlaceholder(mediaBox, "VIDEO FEHLT / CODEC", m.label || f.title, m.path);
+            const vid = createVideoElement(m.path, {
+              onAllFailed: () => {
+                mediaBox.classList.remove("zoomable");
+                renderPlaceholder(mediaBox, "VIDEO FEHLT / CODEC", m.label || f.title, m.path);
+              }
             });
             mediaBox.appendChild(vid);
           } else {
             const img = document.createElement("img");
-            img.src = m.path;
             img.alt = m.label || f.title;
-            img.addEventListener("error", () => {
+            attachImageWithFallback(img, m.path, () => {
               mediaBox.classList.remove("zoomable");
               renderPlaceholder(mediaBox, "DATEI FEHLT", m.label || f.title, m.path);
             });
@@ -988,7 +1044,7 @@
           const meta = document.createElement("div");
           meta.className = "row";
           meta.style.justifyContent = "space-between";
-          meta.innerHTML = `<span class="muted mono" style="font-size:12px;">${escapeAttr(m.path)}</span>`;
+          meta.innerHTML = `<span class="muted mono" style="font-size:12px;">${escapeAttr(resolveMediaPath(m.path))}</span>`;
 
           const zoomLabel = `${f.title}${m.label ? " – " + m.label : ""}`;
           const zoomBtn = document.createElement("button");
@@ -1027,7 +1083,7 @@
       const pinTableWrap = document.getElementById("slImagePinTable");
       if (pinTableWrap) {
         const rows = FIXED_IMAGES.map((f) => {
-          const paths = getEntryMedia(f).map((m) => m.path).join(", ");
+          const paths = getEntryMedia(f).map((m) => resolveMediaPath(m.path)).join(", ");
           return `
             <tr>
               <td>${escapeAttr(ROLE_LABELS[f.role])}</td>
