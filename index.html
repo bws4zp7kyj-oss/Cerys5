@@ -520,7 +520,7 @@
       </div>
 
       <div style="margin-top:20px;">
-        <h3>Weitere Stations-Aufnahmen (Scan 1 – 8, PIN-Freigabe)</h3>
+        <h3>Weitere Stations-Aufnahmen (Scan 1 – 10, PIN-Freigabe)</h3>
         <p class="muted">Diese Scans werden erst nach und nach durch den jeweiligen Bild-PIN sichtbar.</p>
         <div class="files-grid" data-station-files></div>
       </div>
@@ -626,14 +626,16 @@
     };
 
     const STATION_IMAGES = [
-      { id: "stat_scan_1", role: "station", title: "Scan 1", pin: "4001", media: [{ type: "image", path: "Bilder/erde.png", label: "Erde" }] },
-      { id: "stat_scan_2", role: "station", title: "Scan 2", pin: "4002", media: [{ type: "video", path: "kling_20261222_VIDEO_Animate_th_6096_0.mp4", label: "Übertragung (Video)" }] },
-      { id: "stat_scan_3", role: "station", title: "Scan 3", pin: "4003", media: [{ type: "image", path: "bilder/multitranslatoren.png", label: "Multitranslatoren" }] },
-      { id: "stat_scan_4", role: "station", title: "Scan 4", pin: "4004", media: [{ type: "image", path: "bilder/starbucks.png", label: "Starbucks-Emblem" }] },
-      { id: "stat_scan_5", role: "station", title: "Scan 5", pin: "4005", media: [{ type: "image", path: "bilder/schneeflocke.png", label: "Schneeflocke" }] },
-      { id: "stat_scan_6", role: "station", title: "Scan 6", pin: "4006", media: [{ type: "image", path: "bilder/Station.png", label: "Station" }] },
-      { id: "stat_scan_7", role: "station", title: "Scan 7", pin: "4007", media: [{ type: "image", path: "bilder/scan6.png", label: "Scan 6" }] },
-      { id: "stat_scan_8", role: "station", title: "Scan 8", pin: "4008", media: [{ type: "image", path: "bilder/scan7.png", label: "Scan 7" }] }
+      { id: "stat_scan_1", role: "station", title: "Scan 1", pin: "4001", media: [{ type: "image", path: "bilder/erde.jpeg", label: "Erde" }] },
+      { id: "stat_scan_2", role: "station", title: "Scan 2", pin: "4002", media: [{ type: "video", path: "/kling_20261222_VIDEO_Animate_th_6096_0.mp4", label: "Übertragung (Video)" }] },
+      { id: "stat_scan_3", role: "station", title: "Scan 3", pin: "4003", media: [{ type: "image", path: "bilder/station.png", label: "Station" }] },
+      { id: "stat_scan_4", role: "station", title: "Scan 4", pin: "4004", media: [{ type: "image", path: "bilder/multitranslator.png", label: "Multitranslator" }] },
+      { id: "stat_scan_5", role: "station", title: "Scan 5", pin: "4005", media: [{ type: "image", path: "bilder/Starbucks.png", label: "Starbucks" }] },
+      { id: "stat_scan_6", role: "station", title: "Scan 6", pin: "4006", media: [{ type: "image", path: "bilder/Schneeflocke.png", label: "Schneeflocke" }] },
+      { id: "stat_scan_7", role: "station", title: "Scan 7", pin: "4007", media: [{ type: "image", path: "bilder/Museum.png", label: "Museum" }] },
+      { id: "stat_scan_8", role: "station", title: "Scan 8", pin: "4008", media: [{ type: "image", path: "bilder/Griffe.png", label: "Griffe" }] },
+      { id: "stat_scan_9", role: "station", title: "Scan 9", pin: "4009", media: [{ type: "image", path: "bilder/santaschwert.jpeg", label: "Santaschwert" }] },
+      { id: "stat_scan_10", role: "station", title: "Scan 10", pin: "4010", media: [{ type: "image", path: "bilder/Krampus.png", label: "Krampus" }] }
     ];
 
     const FIXED_IMAGES = [
@@ -686,8 +688,8 @@
         attr3Name: "Soziales", attr3Base: 45, attr3Bonus: 5,
         combatMod: 5,
         skills: "Druckanzug-Wartung (+15)\nRaumfahrt-Navigation (+10)\nErste Hilfe im All (+5)",
-        special: "Ruhige Hand bei Dekompression; Spezialist für Dame",
-        notes: "Warum gerade du für die Reise der Heimkehr ausgewählt wurdest, ist dir immer noch schleierhaft. Du bist ein mittelmäßiger Pilot und ein akzeptabler Dame-Spieler. Dein Auftrag ist es, die Reise zu koordinieren und das Schiff durch den Wurmsprung zurückzubringen. Dein Bruder wäre stolz auf dich gewesen. Vielleicht siehst du seinen Diamanten noch im Ring um die Erde."
+        special: "Die Erforschung der Erde ist dein größter Traum",
+        notes: "Die Erforschung der Erde ist dein größter Traum"
       },
       archaeologie: {
         name: "Omega 11",
@@ -698,8 +700,8 @@
         attr3Name: "Beweglichkeit", attr3Base: 45, attr3Bonus: 5,
         combatMod: 0,
         skills: "Glyphik & Tote Sprachen (+15)\nStratigraphie & Ruinen (+10)\nFunk- & Sensor-Check (+5)",
-        special: "Erkennt Querverweise zwischen Ägypten, Griechenland, Maya und Cerys-5; kein Kampfprofi",
-        notes: "Deine Kollegen haben dir von einer antiken extraterrestrischen Kultur erzählt, die anscheinend die Menschheit seit der Antike unterstützt hat. Mit Geschenken haben sie der Menschheit geholfen, sich zu entwickeln. Dir werden nach Start Dokumente übermittelt, die das beweisen sollen."
+        special: "Die Erforschung der Erde ist dein größter Traum",
+        notes: "Die Erforschung der Erde ist dein größter Traum"
       },
       konzern: {
         name: "Xii12",
@@ -710,15 +712,15 @@
         attr3Name: "Instinkt", attr3Base: 45, attr3Bonus: 5,
         combatMod: 0,
         skills: "Krypto-Forensik (+15)\nTelemetrie-Auswertung (+10)\nNotfall-Evakuierung (+5)",
-        special: "Entschlüsselt Konzern-Klauseln im Feld; begrenzte physische Ausdauer",
-        notes: "Das Terraforming auf Cerys-5 läuft sehr gut. Ihr habt schon erhebliche Fortschritte gemacht und werdet die neue Welt vorbereiten, damit die Cerys-Corp. nach der Umsiedlung auch das Sagen hat. Deiner Tochter Gamma23 geht es nicht gut. Nächstes Jahr wirst du ihren Diamanten auf die Heimkehr schicken."
+        special: "Die Erforschung der Erde ist dein größter Traum",
+        notes: "Die Erforschung der Erde ist dein größter Traum"
       }
     };
 
     const STORAGE_INV = "cerys5_inventories_v2";
-    const STORAGE_SHEETS = "cerys5_htbah_sheets_v7";
+    const STORAGE_SHEETS = "cerys5_htbah_sheets_v8";
     const SESSION_ROLE = "cerys5_active_role_v1";
-    const SESSION_IMG_UNLOCKS = "cerys5_unlocked_images_v2";
+    const SESSION_IMG_UNLOCKS = "cerys5_unlocked_images_v3";
 
     let activeSlSheetRole = "heimkehr";
 
@@ -1210,7 +1212,7 @@
 
           <div class="grid-2" style="margin-top:12px;">
             <div class="htbah-stat"><label>Fertigkeiten (je Zeile eine Fähigkeit)</label><textarea data-sf="skills" ${dis}>${escapeAttr(s.skills)}</textarea></div>
-            <div class="htbah-stat"><label>Spezialisierung &amp; Notizen</label><textarea data-sf="special" ${dis}>${escapeAttr(s.special)}</textarea></div>
+            <div class="htbah-stat"><label>Spezialisierungen</label><textarea data-sf="special" ${dis}>${escapeAttr(s.special)}</textarea></div>
           </div>
           <div class="htbah-stat" style="margin-top:12px;">
             <label>Notizen</label>
