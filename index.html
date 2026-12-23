@@ -627,7 +627,7 @@
 
     const STATION_IMAGES = [
       { id: "stat_scan_1", role: "station", title: "Scan 1", pin: "4001", media: [{ type: "image", path: "bilder/erde.jpeg", label: "Erde" }] },
-      { id: "stat_scan_2", role: "station", title: "Scan 2", pin: "4002", media: [{ type: "video", path: "/kling_20261222_VIDEO_Animate_th_6096_0.mp4", label: "Übertragung (Video)" }] },
+      { id: "stat_scan_2", role: "station", title: "Scan 2", pin: "4002", media: [{ type: "video", path: "kling_20261222_VIDEO_Animate_th_6096_0.mp4", label: "Übertragung (Video)" }] },
       { id: "stat_scan_3", role: "station", title: "Scan 3", pin: "4003", media: [{ type: "image", path: "bilder/station.png", label: "Station" }] },
       { id: "stat_scan_4", role: "station", title: "Scan 4", pin: "4004", media: [{ type: "image", path: "bilder/multitranslator.png", label: "Multitranslator" }] },
       { id: "stat_scan_5", role: "station", title: "Scan 5", pin: "4005", media: [{ type: "image", path: "bilder/Starbucks.png", label: "Starbucks" }] },
@@ -733,6 +733,20 @@
         .replace(/>/g, "&gt;");
     }
 
+    function createVideoElement(path, { autoplay = false } = {}) {
+      const vid = document.createElement("video");
+      vid.controls = true;
+      vid.playsInline = true;
+      vid.preload = "metadata";
+      if (autoplay) vid.autoplay = true;
+
+      const src = document.createElement("source");
+      src.src = path;
+      src.type = "video/mp4";
+      vid.appendChild(src);
+      return vid;
+    }
+
     function openLightbox(title, path, type = "image") {
       const modal = document.getElementById("lightboxModal");
       const stage = modal.querySelector(".lightbox-stage");
@@ -741,12 +755,12 @@
       stage.innerHTML = "";
 
       if (type === "video") {
-        const vid = document.createElement("video");
-        vid.src = path;
-        vid.controls = true;
-        vid.autoplay = true;
-        vid.playsInline = true;
+        const vid = createVideoElement(path, { autoplay: true });
+        vid.addEventListener("error", () => {
+          renderPlaceholder(stage, "VIDEO FEHLT / CODEC", title, path);
+        });
         stage.appendChild(vid);
+        vid.load();
       } else {
         const img = document.createElement("img");
         img.src = path;
@@ -759,6 +773,12 @@
     function closeLightbox() {
       const modal = document.getElementById("lightboxModal");
       const stage = modal.querySelector(".lightbox-stage");
+      const vid = stage.querySelector("video");
+      if (vid) {
+        vid.pause();
+        vid.removeAttribute("src");
+        vid.load();
+      }
       modal.classList.remove("open");
       stage.innerHTML = "";
     }
@@ -948,10 +968,11 @@
           mediaBox.className = "media-box zoomable";
 
           if (m.type === "video") {
-            const vid = document.createElement("video");
-            vid.src = m.path;
-            vid.controls = true;
-            vid.playsInline = true;
+            const vid = createVideoElement(m.path);
+            vid.addEventListener("error", () => {
+              mediaBox.classList.remove("zoomable");
+              renderPlaceholder(mediaBox, "VIDEO FEHLT / CODEC", m.label || f.title, m.path);
+            });
             mediaBox.appendChild(vid);
           } else {
             const img = document.createElement("img");
@@ -976,7 +997,7 @@
           zoomBtn.addEventListener("click", () => openLightbox(zoomLabel, m.path, m.type || "image"));
 
           mediaBox.addEventListener("click", (e) => {
-            if (e.target.tagName !== "VIDEO") openLightbox(zoomLabel, m.path, m.type || "image");
+            if (!e.target.closest("video")) openLightbox(zoomLabel, m.path, m.type || "image");
           });
 
           meta.appendChild(zoomBtn);
